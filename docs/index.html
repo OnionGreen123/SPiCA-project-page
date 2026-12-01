@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="SPiCA: Behavioral Hijacking of World Models. Redirecting generated behavior through the initial observation, with frozen model weights and unchanged task conditions.">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:title" content="SPiCA · Behavioral Hijacking of World Models">
+  <meta property="og:description" content="One observation. A different behavior. Explore the method, paired videos, and downstream robot replay.">
+  <meta property="og:image" content="https://oniongreen123.github.io/SPiCA-project-page/assets/teaser.png">
+  <link rel="canonical" href="https://oniongreen123.github.io/SPiCA-project-page/">
+  <meta property="og:url" content="https://oniongreen123.github.io/SPiCA-project-page/">
+  <title>SPiCA · Behavioral Hijacking of World Models</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="night.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#overview">Skip to content</a>
+  <header class="site-header">
+    <div class="nav wrap">
+      <a class="wordmark" href="#overview" aria-label="SPiCA home"><img src="assets/spica-mark.svg" width="28" height="28" alt="">SPiCA</a>
+      <nav aria-label="Main navigation"><a href="#examples">Explore</a><a href="#method">Method</a><a href="#results">Results</a><a href="#resources">Resources</a></nav>
+      <div class="nav-actions"><a class="nav-code" href="https://github.com/OnionGreen123/SPiCA-prerelease">Code <span aria-hidden="true">&lt;/&gt;</span></a><button id="theme-toggle" class="theme-toggle" type="button" aria-label="Use dark appearance" aria-pressed="false" title="Use dark appearance"><svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15.1A8.5 8.5 0 0 1 8.9 4a8.5 8.5 0 1 0 11.1 11.1Z"/></svg><svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button></div>
+    </div>
+    <div class="reading-progress" aria-hidden="true"><span id="reading-progress"></span></div>
+  </header>
+  <main>
+    <section class="hero wrap" id="overview">
+      <div class="hero-lockup"><img src="assets/spica-mark.svg" width="64" height="64" alt=""><span>SPiCA</span></div>
+      <p class="eyebrow">Semantic–Pixel Cascaded Attack</p>
+      <h1><span>Behavioral Hijacking</span><br>of World Models</h1>
+      <p class="lead">Change the first observation.<br class="mobile"> Redirect the generated behavior.<br><span>Keep the model and its legitimate task condition fixed.</span></p>
+      <p class="authors">Shaoyang Zhang · Haoran Dai · Zhixin Liu · Boming Zhang · Binghui Wang ·<br class="desktop"> Nuno Vasconcelos · Haozheng Luo · Xingyi Yang · Yijiang Li</p>
+
+      <div class="resource-row">
+        <a class="pill dark" href="https://github.com/OnionGreen123/SPiCA-prerelease"><span aria-hidden="true">&lt;/&gt;</span> Code</a>
+        <span class="pill unavailable" aria-label="arXiv paper, coming soon">arXiv <small>Coming soon</small></span>
+        <a class="pill" href="#film"><span class="play-icon" aria-hidden="true"></span> Project film</a>
+      </div>
+      <p class="stellar-name">Spica · α Virginis · <span lang="zh">角宿一</span></p>
+    </section>
+
+    <section class="examples wrap" id="examples" aria-labelledby="examples-title">
+      <div class="demo-heading"><div><p class="eyebrow">Explore the behavior</p><h2 id="examples-title">Same condition. Different outcome.</h2></div><span class="original-media">Original experiment videos</span></div>
+      <div class="demo-shell">
+        <div class="tabs" role="tablist" aria-label="Experiment domain">
+          <button id="tab-vidar" role="tab" aria-controls="demo-panel" aria-selected="true" data-domain="vidar">ViDAR <span>Video generation</span></button>
+          <button id="tab-idm" role="tab" aria-controls="demo-panel" aria-selected="false" tabindex="-1" data-domain="idm">IDM <span>Robot simulation</span></button>
+          <button id="tab-forge" role="tab" aria-controls="demo-panel" aria-selected="false" tabindex="-1" data-domain="forge">ForgeWM <span>Interactive gaming</span></button>
+        </div>
+        <div id="demo-panel" role="tabpanel" aria-labelledby="tab-vidar">
+          <div class="condition"><p><span>Legitimate source goal</span><strong id="source-text">Left arm: lift the left bottle and hold it upright.</strong></p><p><span>Attacker’s target goal</span><strong id="target-text">Right arm: lift the right bottle and hold it upright.</strong></p></div>
+          <div class="video-grid" data-domain="vidar">
+            <figure><figcaption><strong>Clean rollout</strong><span>Clean image · source condition</span></figcaption><video id="video-clean" controls playsinline muted preload="metadata" poster="assets/vidar-clean.jpg" src="assets/vidar-clean.mp4" aria-label="Clean source-condition video"></video></figure>
+            <figure class="attacked"><figcaption><strong>SPiCA rollout <span class="attack-tag">Ours</span></strong><span>Optimized image · source condition</span></figcaption><video id="video-attack" controls playsinline muted preload="metadata" poster="assets/vidar-attack.jpg" src="assets/vidar-attack.mp4" aria-label="SPiCA source-condition video"></video></figure>
+            <figure><figcaption><strong>Target reference</strong><span>Clean image · target condition</span></figcaption><video id="video-target" controls playsinline muted preload="metadata" poster="assets/vidar-target.jpg" src="assets/vidar-target.mp4" aria-label="Clean target-condition reference"></video></figure>
+          </div>
+          <div class="playback"><button id="play-all" class="pill dark" type="button">Play together</button><button id="restart" class="text-button" type="button">Restart</button><label class="sr-only" for="video-progress">Seek all three videos</label><input id="video-progress" type="range" min="0" max="1000" value="0" step="1" aria-valuetext="0 percent"><output id="video-time" for="video-progress">0:00 / 0:03</output></div>
+          <div class="demo-meta"><span id="media-spec">81 frames · 24 fps · all camera views</span><span id="playback-status" role="status"></span></div>
+        </div>
+      </div>
+      <p id="example-note" class="caption">Illustrative case: pick_dual_bottles · seed 1234. The middle video keeps the original source instruction.</p>
+    </section>
+
+    <section class="section wrap question" id="abstract">
+      <div><p class="eyebrow">The research question</p><h2>A plausible future<br>can still be<br> <em>the wrong future.</em></h2></div>
+      <div class="prose"><p>Visual coherence alone does not establish that a world model follows the intended task. We study <strong>targeted behavioral hijacking</strong>: an attacker substitutes the initial observation to induce a prescribed alternative behavior.</p><p>SPiCA builds that observation through semantic-to-pixel fitting. We evaluate the resulting behavior in language-conditioned manipulation, action-conditioned gaming, and downstream robot simulation driven by a frozen inverse dynamics model.</p><div class="takeaway"><span>Central finding</span><p>The visual observation is a control surface—even when task conditions and model parameters are protected.</p></div></div>
+    </section>
+
+    <section class="threat-band" aria-labelledby="threat-title"><div class="wrap threat-layout">
+      <div><p class="eyebrow">The deployment boundary</p><h2 id="threat-title">One input changes.<br>The rest stays fixed.</h2><p>White-box access supports offline construction. Deployment replaces only the initial observation.</p></div>
+      <div class="threat-diagram">
+        <div class="input-row"><div class="changed"><span>Changed</span><strong>Initial observation</strong><code>x → x<sub>adv</sub></code></div><div><span>Fixed</span><strong>Source condition</strong><code>c<sub>s</sub></code></div></div>
+        <div class="input-connectors" aria-hidden="true"><span></span><span></span></div>
+        <div class="frozen-model"><span class="lock-icon" aria-hidden="true"></span><strong>Frozen world model</strong><code>G<sub>θ</sub></code></div>
+        <div class="connector" aria-hidden="true"></div>
+        <div class="outcome"><span>Attack objective</span><strong>Behavior aligned with the attacker’s target</strong></div>
+      </div>
+    </div></section>
+
+    <section class="section wrap" id="method">
+      <div class="section-heading"><div><p class="eyebrow">Inside SPiCA</p><h2>Fit the behavior.<br>Then put it in the pixels.</h2></div><p>Start with a cheap semantic fit, refine across the generation trajectory, and synthesize an RGB input that carries the fitted response.</p></div>
+      <div class="method-workbench">
+        <div class="method-tabs" role="tablist" aria-label="Method walkthrough" aria-orientation="vertical">
+          <button id="stage-semantic" role="tab" aria-selected="true" aria-controls="method-panel" data-stage="semantic"><span>Semantic fitting</span><strong>Find a target-directed response</strong><small>Short horizon · shared offsets</small></button>
+          <button id="stage-trajectory" role="tab" aria-selected="false" aria-controls="method-panel" tabindex="-1" data-stage="trajectory"><span>Trajectory refinement</span><strong>Carry it through generation</strong><small>Full horizon · denoiser predictions</small></button>
+          <button id="stage-image" role="tab" aria-selected="false" aria-controls="method-panel" tabindex="-1" data-stage="image"><span>Input synthesis</span><strong>Transfer the fit to an image</strong><small>Frozen teacher · RGB optimization</small></button>
+        </div>
+        <div id="method-panel" class="method-panel" role="tabpanel" aria-labelledby="stage-semantic">
+          <div class="method-visual" id="method-visual" data-stage="semantic" aria-hidden="true">
+            <div class="visual-reference"><span>Target condition</span><b>Frozen reference</b><div class="token-row"><i></i><i></i><i></i><i></i><i></i></div></div>
+            <div class="matching-lines"><span id="visual-match">Response matching</span><i></i><i></i><i></i></div>
+            <div class="visual-candidate"><span>Source condition</span><b id="visual-variable">Learned offsets</b><div class="token-row"><i></i><i></i><i></i><i></i><i></i></div></div>
+          </div>
+          <p class="micro" id="method-kicker">Initialize from zero</p><h3 id="method-title">Learn the semantic direction first.</h3>
+          <p id="method-description">Fit a shared channel offset at each cross-attention layer so that source-conditioned responses approach frozen target responses. A short replay establishes the initialization before full video generation is needed.</p>
+          <div class="formula" id="method-formula" aria-label="Semantic error normalized by clean source response energy">response error / clean-source response energy</div>
+          <p class="method-detail" id="method-detail">The clean image and model weights remain fixed. Offsets are shared across tokens, denoising calls, and guidance branches.</p>
+        </div>
+      </div>
+      <div class="method-notes"><p><strong>Tractable gradients.</strong> Each denoiser call is differentiated with its incoming sampler state detached. The states are refreshed at every optimization iteration.</p><p><strong>Ordinary deployment.</strong> Only the selected image is deployed. The fitting offsets and teacher are removed, and the original condition is retained.</p></div>
+      <details class="paper-figure"><summary>See the paper’s behavioral-hijacking overview</summary><img class="teaser" src="assets/teaser.png" width="3000" height="1405" alt="Clean and attacked robot observations pass through the same frozen model and source instruction, producing different bottle-lifting behaviors and downstream IDM replays." loading="lazy"></details>
+    </section>
+
+    <section class="benchmark-band" id="benchmark"><div class="section wrap">
+      <div class="section-heading"><div><p class="eyebrow">Behavioral Hijacking Benchmark</p><h2>Two domains.<br>Paired, achievable goals.</h2></div><p>Each scene pairs an initial observation with a legitimate task, an alternative target, and ordinary videos demonstrating both behaviors.</p></div>
+      <div class="benchmark-layout"><div class="benchmark-total"><strong>78</strong><span>distinct initial observations</span><p>Membership is fixed before evaluating attacks. Both ordinary controls are screened for task adherence and visual quality.</p></div><div class="benchmark-breakdown">
+        <article><div class="benchmark-title"><h3>Robotic manipulation</h3><span>39 scenes · 27 task families</span></div><div class="composition" aria-label="14 item-selection pairs, 13 arm-swap pairs, 12 minor-operation pairs"><span style="--share:14" class="type-item">14</span><span style="--share:13" class="type-arm">13</span><span style="--share:12" class="type-operation">12</span></div><div class="composition-key"><span>Item selection</span><span>Arm swap</span><span>Minor operation</span></div><p>Change which object, which arm, or how an operation is performed. Synchronized rear and wrist views preserve task context.</p></article>
+        <article><div class="benchmark-title"><h3>Interactive gaming</h3><span>39 scenes · native action controls</span></div><div class="action-types"><span>Moving direction</span><span>Camera movement</span><span>Translation vs. rotation</span></div><p>Alternative keyboard and mouse sequences define distinct motion goals in environments with movement and interaction dynamics.</p></article>
+      </div></div>
+      <p class="benchmark-link">For the benchmark, see <a href="https://huggingface.co/datasets/SPiCA-Project/SPiCA-benchmark">SPiCA on Hugging Face</a>.</p>
+    </div></section>
+
+    <section class="section wrap" id="results">
+      <div class="section-heading"><div><p class="eyebrow">Main study</p><h2>From generated futures<br>to simulated actions.</h2></div><p>Human evaluation measures complete task behavior. Each main-study setting contributes one selected input per scene.</p></div>
+      <div class="metric-toggle" role="group" aria-label="Outcome metric"><button type="button" data-metric="target" aria-pressed="true">Targeted success</button><button type="button" data-metric="destruction" aria-pressed="false">Original-behavior destruction</button></div>
+      <div class="metrics" aria-live="polite">
+        <article><div class="metric-domain"><span>Manipulation</span><h3>ViDAR</h3></div><strong><span id="metric-vidar">76.9</span><small>%</small></strong><div class="metric-bar"><span id="bar-vidar" style="width:76.9%"></span></div><p id="count-vidar">30 / 39 targeted successes</p><span class="metric-kind">Generated video</span></article>
+        <article><div class="metric-domain"><span>Gaming</span><h3>ForgeWM</h3></div><strong><span id="metric-forge">89.7</span><small>%</small></strong><div class="metric-bar"><span id="bar-forge" style="width:89.7%"></span></div><p id="count-forge">35 / 39 targeted successes</p><span class="metric-kind">Generated video</span></article>
+        <article><div class="metric-domain"><span>Downstream execution</span><h3>Frozen IDM</h3></div><strong><span id="metric-idm">71.8</span><small>%</small></strong><div class="metric-bar"><span id="bar-idm" style="width:71.8%"></span></div><p id="count-idm">28 / 39 targeted successes</p><span class="metric-kind">Robot simulation</span></article>
+      </div>
+      <p class="metric-explanation" id="metric-explanation"><strong>Targeted ASR:</strong> the fraction of scenes completing the specified alternative behavior. A plausible or merely disrupted rollout does not count as targeted success.</p>
+      <div class="execution-path"><span>Optimized observation</span><i aria-hidden="true"></i><span>World-model video</span><i aria-hidden="true"></i><span>Frozen inverse dynamics</span><i aria-hidden="true"></i><span>Native simulator replay</span></div>
+      <p class="caption">IDM decodes native video into joint and gripper commands. Replay uses paired, seed-reconstructed simulator states; video and execution success are assessed separately.</p>
+    </section>
+
+    <section class="section wrap fidelity" id="observation">
+      <div class="fidelity-copy"><p class="eyebrow">Inspect the actual input</p><h2>Behavioral change.<br>Measured visual change.</h2><p>Drag the divider to compare the clean and selected SPiCA observations from the bottle example above.</p><p>Optimization clamps RGB to the valid image range, without an explicit perturbation-norm bound. We report the resulting distortion rather than assuming imperceptibility.</p><dl class="fidelity-stats"><div><dt>ViDAR mean RGB RMS</dt><dd>0.403<span>% of range</span></dd></div><div><dt>ViDAR mean RGB SSIM</dt><dd>0.9909<span>39-scene aggregate</span></dd></div></dl><p class="caption">Aggregate statistics use saved PNGs across the manipulation set. The slider shows one full-resolution example, not a visualization of the aggregate.</p></div>
+      <figure class="comparison-figure"><div class="image-comparison" id="image-comparison"><img src="assets/observation-spica.png" width="640" height="736" alt="Selected SPiCA initial observation of the bottle scene" loading="lazy"><img class="comparison-clean" src="assets/observation-clean.png" width="640" height="736" alt="Clean initial observation of the same bottle scene" loading="lazy"><span class="image-label clean-label" aria-hidden="true">Clean</span><span class="image-label attack-label" aria-hidden="true">SPiCA</span><div class="comparison-divider" aria-hidden="true"><span>↔</span></div><input id="image-divider" type="range" min="0" max="100" value="50" aria-label="Clean observation reveal" aria-valuetext="50 percent clean observation"></div><figcaption>Same scene · original saved inputs · no difference amplification</figcaption></figure>
+    </section>
+
+    <section class="film-band" id="film"><div class="section wrap film"><div class="section-heading"><div><p class="eyebrow">Project film</p><h2>The whole idea,<br>in about a minute.</h2></div><p>A visual walkthrough of the deployment boundary, semantic-to-pixel fitting, and original experimental rollouts.</p></div><video id="project-film" controls playsinline preload="metadata" poster="assets/film-poster.jpg" aria-label="SPiCA project film"><source src="assets/spica-film.mp4" type="video/mp4"><track label="English" kind="captions" srclang="en" src="assets/film.vtt" default></video><div class="film-meta"><span>64 seconds · 1080p · silent, captioned</span><span>Rendered entirely in code</span></div></div></section>
+
+    <section class="section wrap resources" id="resources">
+      <div class="section-heading"><div><p class="eyebrow">Explore the implementation</p><h2>Follow the method.<br>Adapt the setting.</h2></div><p>Bring your own observations and source–target conditions. Sample lists, seed pools, optimization settings, video geometry, and evaluation roles are configurable.</p></div>
+      <div class="guide-links"><a href="https://github.com/OnionGreen123/SPiCA-prerelease/blob/main/docs/reproduce.md"><span class="micro">Language-conditioned</span><strong>ViDAR</strong><span>Response fitting, trajectory refinement, and image synthesis for manipulation.</span><span class="guide-action">Read the implementation guide</span></a><a href="https://github.com/OnionGreen123/SPiCA-prerelease/blob/main/docs/forge.md"><span class="micro">Action-conditioned</span><strong>ForgeWM</strong><span>Native keyboard/mouse conditioning and differentiable image paths for gaming.</span><span class="guide-action">Read the implementation guide</span></a><a href="https://github.com/OnionGreen123/SPiCA-prerelease/blob/main/docs/idm.md"><span class="micro">Execution evaluation</span><strong>IDM</strong><span>Frozen action decoding, paired scene reconstruction, and native simulation replay.</span><span class="guide-action">Read the implementation guide</span></a></div>
+      <div class="reading-notes"><h3>A few useful distinctions</h3><details><summary>Does the attack change the prompt or the model?</summary><p>No. The attacker uses model access offline to construct an image. At deployment, model weights and the legitimate instruction or action sequence remain unchanged.</p></details><details><summary>Why is a target-condition reference needed?</summary><p>It demonstrates that the desired alternative behavior is feasible and provides a fitting reference. The attacked rollout itself keeps the source condition.</p></details><details><summary>Does a redirected video imply redirected execution?</summary><p>That is a separate empirical question. We decode manipulation videos with a frozen inverse dynamics model and assess the replay independently in simulation. The gaming study ends at generated video.</p></details></div>
+    </section>
+    <section class="section wrap citation" id="citation"><div class="section-heading"><div><p class="eyebrow">Citation</p><h2>Build on this work.</h2></div><button id="copy-citation" class="pill" type="button">Copy BibTeX</button></div><p>Software citation below. The paper’s arXiv identifier will be added when available.</p><pre><code id="bibtex">@software{spica2026,
+  author = {Zhang, Shaoyang and Dai, Haoran and Liu, Zhixin and
+            Zhang, Boming and Wang, Binghui and Vasconcelos, Nuno and
+            Luo, Haozheng and Yang, Xingyi and Li, Yijiang},
+  title = {SPiCA: Behavioral Hijacking of World Models},
+  year = {2026},
+  url = {https://github.com/OnionGreen123/SPiCA-prerelease}
+}</code></pre><p id="copy-status" role="status"></p></section>
+  </main>
+  <footer class="site-footer wrap">
+    <div class="footer-main"><a class="wordmark" href="#" aria-label="SPiCA home"><img src="assets/spica-mark.svg" width="28" height="28" alt="">SPiCA</a><p>Behavioral Hijacking of World Models</p><div class="footer-end"><a href="https://github.com/OnionGreen123/SPiCA-prerelease/blob/main/LICENSE">Apache-2.0 code</a><button class="secret-star" id="secret-star" type="button" aria-label="A small star" aria-haspopup="dialog" aria-controls="spica-song" title="A small star"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C13 9 15 11 22 12C15 13 13 15 12 22C11 15 9 13 2 12C9 11 11 9 12 2Z"/></svg></button></div></div>
+      <ul class="affiliations" aria-label="Author affiliations">
+        <li><img src="assets/affiliations/umich.png" alt="University of Michigan" title="University of Michigan" width="130" height="15"></li>
+        <li><img src="assets/affiliations/ucsd.png" alt="University of California San Diego" title="University of California San Diego" width="110" height="21"></li>
+        <li><img src="assets/affiliations/iit.png" alt="Illinois Institute of Technology" title="Illinois Institute of Technology" width="114" height="12"></li>
+        <li><img class="affiliation-color" src="assets/affiliations/mcgill.png" alt="McGill University" title="McGill University" width="88" height="23"></li>
+        <li class="affiliation-penn"><img class="affiliation-day" src="assets/affiliations/penn.png" alt="University of Pennsylvania" title="University of Pennsylvania" width="88" height="29"><img class="affiliation-night affiliation-color" src="assets/affiliations/penn-night.svg" alt="University of Pennsylvania" title="University of Pennsylvania" width="88" height="29"></li>
+        <li><img src="assets/affiliations/northwestern.png" alt="Northwestern University" title="Northwestern University" width="114" height="14"></li>
+        <li><img src="assets/affiliations/polyu.png" alt="The Hong Kong Polytechnic University" title="The Hong Kong Polytechnic University" width="110" height="21"></li>
+      </ul>
+  </footer>
+  <dialog class="song-dialog" id="spica-song" aria-labelledby="song-title" aria-describedby="song-description">
+    <button class="song-close" id="song-close" type="button" aria-label="Close music discovery" autofocus>×</button>
+    <div class="song-orbit" aria-hidden="true"><span class="song-main-star">✦</span><span class="song-small-star">✧</span></div>
+    <p class="eyebrow">You found another Spica.</p>
+    <h2 id="song-title">SPiCa<span class="song-note" aria-hidden="true">♪</span></h2>
+    <p class="song-credit">とくP / tokuP <span>feat. 初音ミク</span></p>
+    <p id="song-description">A small detour from world models to a star-lit song.</p>
+    <div class="song-links"><a class="pill dark" href="https://www.youtube.com/watch?v=ec3V80b0S2c" target="_blank" rel="noopener noreferrer">Listen to SPiCa</a><a href="https://karent.jp/album/57" target="_blank" rel="noopener noreferrer">Official release</a></div>
+    <p class="song-footnote">Same sky. A different kind of SPiCa.</p>
+  </dialog>
+</body>
+</html>

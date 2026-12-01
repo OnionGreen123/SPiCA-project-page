@@ -1,0 +1,104 @@
+{
+  "duration_seconds": 64,
+  "output_fps": 30,
+  "scenes": [
+    {
+      "start": 0,
+      "end": 5,
+      "title": "SPiCA"
+    },
+    {
+      "start": 5,
+      "end": 11,
+      "title": "Observation-only control"
+    },
+    {
+      "start": 11,
+      "end": 23,
+      "title": "ViDAR generation"
+    },
+    {
+      "start": 23,
+      "end": 37,
+      "title": "Semantic to pixel"
+    },
+    {
+      "start": 37,
+      "end": 47,
+      "title": "ForgeWM generation"
+    },
+    {
+      "start": 47,
+      "end": 58,
+      "title": "IDM simulation"
+    },
+    {
+      "start": 58,
+      "end": 64,
+      "title": "Explore the method"
+    }
+  ],
+  "captions": [
+    [
+      0,
+      5,
+      "SPiCA: Behavioral Hijacking of World Models."
+    ],
+    [
+      5,
+      11,
+      "At deployment, only the initial observation changes. The model and legitimate task condition stay fixed."
+    ],
+    [
+      11,
+      17,
+      "ViDAR: the source instruction requests the left arm and left bottle."
+    ],
+    [
+      17,
+      23,
+      "The optimized observation redirects the rollout toward the right arm and right bottle."
+    ],
+    [
+      23,
+      28,
+      "First, fit short-horizon semantic responses with shared internal offsets."
+    ],
+    [
+      28,
+      32,
+      "Then refine an activation teacher along full native generation trajectories."
+    ],
+    [
+      32,
+      37,
+      "Finally, freeze the teacher and transfer its features into an RGB observation."
+    ],
+    [
+      37,
+      42,
+      "ForgeWM: the original controls request forward motion."
+    ],
+    [
+      42,
+      47,
+      "With SPiCA, the optimized input redirects the generated motion toward the backward target."
+    ],
+    [
+      47,
+      53,
+      "A frozen inverse dynamics model decodes generated video into robot actions."
+    ],
+    [
+      53,
+      58,
+      "Native simulation tests downstream behavior. Replay uses seed-based scene reconstruction."
+    ],
+    [
+      58,
+      64,
+      "Explore the implementation. Code available in the project repository; arXiv coming soon."
+    ]
+  ],
+  "source_timing": "Native rate, repeated without temporal interpolation; all camera regions retained."
+}

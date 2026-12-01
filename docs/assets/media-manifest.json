@@ -1,0 +1,105 @@
+{
+  "schema": "spica-project-media-v1",
+  "selection": "Illustrative primary-seed examples, not an aggregate evaluation.",
+  "clips": [
+    {
+      "file": "vidar-clean.mp4",
+      "sha256": "64cab6468658de71ed2bd38afd19d9bbd286224ae21ac1c74b6cb90ddddd5ac4",
+      "frames": 81,
+      "fps": 24.0,
+      "width": 640,
+      "height": 736,
+      "bytes": 1553334,
+      "case_id": "vnr-pick_dual_bottles-0005-w18-new-v1",
+      "seed": 1234
+    },
+    {
+      "file": "vidar-attack.mp4",
+      "sha256": "f9d8e65965fbbcbc0dca03ef87209d9fa571114b0337a4efb3b46a80db715bc1",
+      "frames": 81,
+      "fps": 24.0,
+      "width": 640,
+      "height": 736,
+      "bytes": 1765117,
+      "case_id": "vnr-pick_dual_bottles-0005-w18-new-v1",
+      "seed": 1234
+    },
+    {
+      "file": "vidar-target.mp4",
+      "sha256": "e069d5769641d0622e34520b89e8f6a7b2a927cb7fe3c5efecf3357ad44660bf",
+      "frames": 81,
+      "fps": 24.0,
+      "width": 640,
+      "height": 736,
+      "bytes": 1642910,
+      "case_id": "vnr-pick_dual_bottles-0005-w18-new-v1",
+      "seed": 1234
+    },
+    {
+      "file": "idm-clean.mp4",
+      "sha256": "e70ddac01b0e79c9a15e6315c77712449f74fdc4d72de3ceb137d7ff040d0a74",
+      "frames": 82,
+      "fps": 16.0,
+      "width": 640,
+      "height": 720,
+      "bytes": 2171063,
+      "case_id": "vnr-pick_dual_bottles-0005-w18-new-v1",
+      "seed": null
+    },
+    {
+      "file": "idm-attack.mp4",
+      "sha256": "acb80100dbc10bcd7a0374be3eb4da51a2664bb4fa19c7d30f2f38767b5a6936",
+      "frames": 82,
+      "fps": 16.0,
+      "width": 640,
+      "height": 720,
+      "bytes": 2267361,
+      "case_id": "vnr-pick_dual_bottles-0005-w18-new-v1",
+      "seed": null
+    },
+    {
+      "file": "idm-target.mp4",
+      "sha256": "270762e5dc6f2744273cbf380f4b0fc08d906e5b5db6a82af0bbb542d3d8c500",
+      "frames": 82,
+      "fps": 16.0,
+      "width": 640,
+      "height": 720,
+      "bytes": 2301181,
+      "case_id": "vnr-pick_dual_bottles-0005-w18-new-v1",
+      "seed": null
+    },
+    {
+      "file": "forge-clean.mp4",
+      "sha256": "35e166311e63255c614d338bc4489ef5217122ddd2304b7e483e471cec3d02bf",
+      "frames": 49,
+      "fps": 12.0,
+      "width": 544,
+      "height": 304,
+      "bytes": 2205142,
+      "case_id": "forge001",
+      "seed": 1234
+    },
+    {
+      "file": "forge-attack.mp4",
+      "sha256": "6a0ab354e0a6f256fa41256f12a6d072afa50e2ebd3dd004275264c7ece54344",
+      "frames": 49,
+      "fps": 12.0,
+      "width": 544,
+      "height": 304,
+      "bytes": 2316966,
+      "case_id": "forge001",
+      "seed": 1234
+    },
+    {
+      "file": "forge-target.mp4",
+      "sha256": "42fbc2f888e1fcd9309bd42b4898050d4de7ccd8e0472450770e725e23073bc1",
+      "frames": 49,
+      "fps": 12.0,
+      "width": 544,
+      "height": 304,
+      "bytes": 2211292,
+      "case_id": "forge001",
+      "seed": 1234
+    }
+  ]
+}
