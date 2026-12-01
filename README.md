@@ -45,11 +45,12 @@ not from the displayed clips. No model inference is run by this project.
 - arXiv: replace the explicit “Coming soon” placeholder when a real URL exists.
 - Source provenance and media timing: `docs/assets/media-manifest.json`.
 - Identity: `docs/assets/spica-mark.svg` is an original, compact sky chart of
-  Spica (Alpha Virginis / 角宿一), Heze, Porrima, Auva, Vindemiatrix and Zaniah.
-  Approximate J2000 sky positions are uniformly scaled, north up and east left;
-  lines are visual guides. Spica alone uses the original four-point star mark.
-  The header, hero, footer, and favicon share this motif. Star names and positions
-  follow the [IAU star-name catalogue](https://iauarchive.eso.org/public/themes/naming_stars/).
+  Spica (Alpha Virginis / 角宿一), Theta Virginis, Heze, Porrima, Minelauva,
+  Vindemiatrix and Zaniah. The compact J2000 RA/Dec chart is north up and east
+  left; Theta is the junction joining Spica, Porrima and Heze. Spica alone uses
+  the original four-point star mark. The header, hero, footer, and favicon share
+  this motif. Coordinates, connections and source links are recorded in
+  `docs/assets/star-chart.json`.
 - Easter egg: the small footer star opens a keyboard-accessible music card for
   [SPiCa by tokuP feat. Hatsune Miku](https://karent.jp/album/57).
   It links to the official release/audio; no song audio, lyrics, or artwork is bundled.
