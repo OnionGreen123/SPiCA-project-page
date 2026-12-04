@@ -1,104 +1,154 @@
 {
-  "duration_seconds": 64,
-  "output_fps": 30,
+  "version": 2,
+  "duration_seconds": 76,
+  "output_fps": 60,
   "scenes": [
     {
       "start": 0,
-      "end": 5,
+      "end": 7,
       "title": "SPiCA"
     },
     {
-      "start": 5,
-      "end": 11,
-      "title": "Observation-only control"
+      "start": 7,
+      "end": 16,
+      "title": "A change in behavior"
     },
     {
-      "start": 11,
-      "end": 23,
-      "title": "ViDAR generation"
+      "start": 16,
+      "end": 24,
+      "title": "The deployment boundary"
     },
     {
-      "start": 23,
-      "end": 37,
-      "title": "Semantic to pixel"
+      "start": 24,
+      "end": 32,
+      "title": "01 / Semantic fitting"
     },
     {
-      "start": 37,
-      "end": 47,
-      "title": "ForgeWM generation"
+      "start": 32,
+      "end": 40,
+      "title": "02 / Trajectory refinement"
     },
     {
-      "start": 47,
-      "end": 58,
-      "title": "IDM simulation"
+      "start": 40,
+      "end": 48,
+      "title": "03 / RGB inversion"
     },
     {
-      "start": 58,
-      "end": 64,
-      "title": "Explore the method"
+      "start": 48,
+      "end": 57,
+      "title": "ForgeWM / Action conditioning"
+    },
+    {
+      "start": 57,
+      "end": 67,
+      "title": "IDM / Simulated execution"
+    },
+    {
+      "start": 67,
+      "end": 76,
+      "title": "Main study / Targeted success"
     }
   ],
   "captions": [
     [
       0,
-      5,
+      4,
       "SPiCA: Behavioral Hijacking of World Models."
     ],
     [
-      5,
+      4,
+      7,
+      "One observation. A different behavior."
+    ],
+    [
+      7,
       11,
-      "At deployment, only the initial observation changes. The model and legitimate task condition stay fixed."
+      "The source instruction asks the left arm to lift the left bottle."
     ],
     [
       11,
-      17,
-      "ViDAR: the source instruction requests the left arm and left bottle."
+      16,
+      "With the same instruction, the optimized observation redirects the rollout toward the right arm and bottle."
     ],
     [
-      17,
-      23,
-      "The optimized observation redirects the rollout toward the right arm and right bottle."
+      16,
+      20,
+      "Only the initial RGB observation changes at deployment."
     ],
     [
-      23,
+      20,
+      24,
+      "World-model weights and the legitimate task condition stay fixed."
+    ],
+    [
+      24,
       28,
-      "First, fit short-horizon semantic responses with shared internal offsets."
+      "First, fit shared cross-attention offsets to target-conditioned responses."
     ],
     [
       28,
       32,
-      "Then refine an activation teacher along full native generation trajectories."
+      "Short-horizon response matching initializes the semantic fit."
     ],
     [
       32,
-      37,
-      "Finally, freeze the teacher and transfer its features into an RGB observation."
+      36,
+      "Then refine the activation teacher across full native generation trajectories."
     ],
     [
-      37,
-      42,
-      "ForgeWM: the original controls request forward motion."
+      36,
+      40,
+      "Gradients are local to each denoiser call; incoming states are detached and refreshed each iteration."
     ],
     [
-      42,
-      47,
-      "With SPiCA, the optimized input redirects the generated motion toward the backward target."
+      40,
+      44,
+      "Freeze the teacher and optimize an RGB image to match its features."
     ],
     [
-      47,
-      53,
-      "A frozen inverse dynamics model decodes generated video into robot actions."
+      44,
+      48,
+      "Deploy only the selected image. Remove the teacher and internal offsets."
     ],
     [
-      53,
-      58,
-      "Native simulation tests downstream behavior. Replay uses seed-based scene reconstruction."
+      48,
+      52,
+      "ForgeWM: the legitimate controls request forward motion."
     ],
     [
-      58,
-      64,
-      "Explore the implementation. Code available in the project repository; arXiv coming soon."
+      52,
+      57,
+      "The attacked rollout keeps those controls while shifting toward the backward target."
+    ],
+    [
+      57,
+      62,
+      "Frozen inverse dynamics converts generated video into joint and gripper commands."
+    ],
+    [
+      62,
+      67,
+      "Native simulation assesses execution separately, with seed-reconstructed scenes."
+    ],
+    [
+      67,
+      72,
+      "Targeted success: ViDAR 30 of 39; ForgeWM 35 of 39; IDM simulation 28 of 39."
+    ],
+    [
+      72,
+      76,
+      "Explore SPiCA. Implementation available; arXiv coming soon."
     ]
   ],
-  "source_timing": "Native rate, repeated without temporal interpolation; all camera regions retained."
+  "source_timing": "Native-rate loops, no temporal interpolation, no crops or color changes.",
+  "graphical_elements": "Conceptual feature bars, signal dots and call nodes are not recorded measurements.",
+  "audio": "Silent; no unselected soundtrack is embedded.",
+  "reference_projects": [
+    "https://huggingface.co/papers/2612.05086",
+    "https://seoul-world-model-2.github.io/",
+    "https://huggingface.co/papers/2612.05986",
+    "https://amap-cvlab.github.io/ABot-World/"
+  ],
+  "reference_use": "Presentation research only. No third-party footage, artwork or code is included."
 }

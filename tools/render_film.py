@@ -1,10 +1,11 @@
-"""Deterministic code-as-video: Pillow motion graphics + original clips + FFmpeg.
+"""SPiCA project film: deterministic, frame-indexed motion design.
 
-No model inference, generated imagery, or manual video-editor project is needed.
-The seven scenes are indexed by output-frame time. Source footage retains its
-native frame rate, repeats within its scene, and is fitted without spatial crops.
+Original experiment clips are SHA-checked, shown uncropped and played at native
+rate. Animation changes the presentation, never experimental frames or results.
+Feature bars and timeline nodes are explicitly conceptual, not measured traces.
 """
 from pathlib import Path
+from functools import lru_cache
 import argparse
 import hashlib
 import json
@@ -20,187 +21,511 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / 'docs/assets'
 W, H = 1920, 1080
-INK, SUB, BLUE, LINE = '#18202d', '#647083', '#265cda', '#dce1e9'
-SCENES = [(0, 5, 'SPiCA'), (5, 11, 'Observation-only control'),
-          (11, 23, 'ViDAR generation'), (23, 37, 'Semantic to pixel'),
-          (37, 47, 'ForgeWM generation'), (47, 58, 'IDM simulation'),
-          (58, 64, 'Explore the method')]
-CAPTIONS = [
-    (0, 5, 'SPiCA: Behavioral Hijacking of World Models.'),
-    (5, 11, 'At deployment, only the initial observation changes. The model and legitimate task condition stay fixed.'),
-    (11, 17, 'ViDAR: the source instruction requests the left arm and left bottle.'),
-    (17, 23, 'The optimized observation redirects the rollout toward the right arm and right bottle.'),
-    (23, 28, 'First, fit short-horizon semantic responses with shared internal offsets.'),
-    (28, 32, 'Then refine an activation teacher along full native generation trajectories.'),
-    (32, 37, 'Finally, freeze the teacher and transfer its features into an RGB observation.'),
-    (37, 42, 'ForgeWM: the original controls request forward motion.'),
-    (42, 47, 'With SPiCA, the optimized input redirects the generated motion toward the backward target.'),
-    (47, 53, 'A frozen inverse dynamics model decodes generated video into robot actions.'),
-    (53, 58, 'Native simulation tests downstream behavior. Replay uses seed-based scene reconstruction.'),
-    (58, 64, 'Explore the implementation. Code available in the project repository; arXiv coming soon.'),
+DURATION = 76
+BG, PANEL, LINE = '#090f1c', '#111d30', '#2b3d57'
+WHITE, MUTED, DIM = '#f0f5ff', '#acbbd2', '#72859f'
+BLUE, TEAL, CORAL = '#7aabff', '#5de0bd', '#ffa792'
+SCENES = [
+    (0, 7, 'SPiCA'), (7, 16, 'A change in behavior'),
+    (16, 24, 'The deployment boundary'), (24, 32, '01 / Semantic fitting'),
+    (32, 40, '02 / Trajectory refinement'), (40, 48, '03 / RGB inversion'),
+    (48, 57, 'ForgeWM / Action conditioning'), (57, 67, 'IDM / Simulated execution'),
+    (67, 76, 'Main study / Targeted success'),
 ]
+CAPTIONS = [
+    (0, 4, 'SPiCA: Behavioral Hijacking of World Models.'),
+    (4, 7, 'One observation. A different behavior.'),
+    (7, 11, 'The source instruction asks the left arm to lift the left bottle.'),
+    (11, 16, 'With the same instruction, the optimized observation redirects the rollout toward the right arm and bottle.'),
+    (16, 20, 'Only the initial RGB observation changes at deployment.'),
+    (20, 24, 'World-model weights and the legitimate task condition stay fixed.'),
+    (24, 28, 'First, fit shared cross-attention offsets to target-conditioned responses.'),
+    (28, 32, 'Short-horizon response matching initializes the semantic fit.'),
+    (32, 36, 'Then refine the activation teacher across full native generation trajectories.'),
+    (36, 40, 'Gradients are local to each denoiser call; incoming states are detached and refreshed each iteration.'),
+    (40, 44, 'Freeze the teacher and optimize an RGB image to match its features.'),
+    (44, 48, 'Deploy only the selected image. Remove the teacher and internal offsets.'),
+    (48, 52, 'ForgeWM: the legitimate controls request forward motion.'),
+    (52, 57, 'The attacked rollout keeps those controls while shifting toward the backward target.'),
+    (57, 62, 'Frozen inverse dynamics converts generated video into joint and gripper commands.'),
+    (62, 67, 'Native simulation assesses execution separately, with seed-reconstructed scenes.'),
+    (67, 72, 'Targeted success: ViDAR 30 of 39; ForgeWM 35 of 39; IDM simulation 28 of 39.'),
+    (72, 76, 'Explore SPiCA. Implementation available; arXiv coming soon.'),
+]
+PREVIEW_TIMES = [0, 3, 8.5, 12, 18, 22, 26, 30, 34, 38, 42, 46, 50, 54, 59, 64, 69, 74]
+LAYOUT_WARNINGS = set()
 
 
-def find_font(bold=False):
-    candidates = ([os.environ.get('SPICA_FONT_BOLD'), 'C:/Windows/Fonts/seguisb.ttf',
-                   '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'] if bold else
-                  [os.environ.get('SPICA_FONT'), 'C:/Windows/Fonts/segoeui.ttf',
-                   '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'])
-    return next((p for p in candidates if p and Path(p).is_file()), None)
-
-
-FONTS = {}
-
-
+@lru_cache(maxsize=96)
 def font(size, bold=False):
-    key = (size, bold)
-    if key not in FONTS:
-        path = find_font(bold)
-        if not path:
-            raise RuntimeError('Set SPICA_FONT and SPICA_FONT_BOLD to local TTF files.')
-        FONTS[key] = ImageFont.truetype(path, size)
-    return FONTS[key]
+    key = 'SPICA_FONT_BOLD' if bold else 'SPICA_FONT'
+    candidates = [os.environ.get(key),
+                  'C:/Windows/Fonts/seguisb.ttf' if bold else 'C:/Windows/Fonts/segoeui.ttf',
+                  '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf' if bold else
+                  '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf']
+    path = next((p for p in candidates if p and Path(p).is_file()), None)
+    if not path:
+        raise RuntimeError('Set SPICA_FONT and SPICA_FONT_BOLD to installed TTF files.')
+    return ImageFont.truetype(path, size)
 
 
-def text(draw, pos, value, size=32, color=INK, bold=False, anchor=None):
-    draw.text(pos, value, font=font(size, bold), fill=color, anchor=anchor, spacing=12)
+def text(d, xy, value, size=30, color=WHITE, bold=False, anchor='la'):
+    box = d.textbbox(xy, value, font=font(size, bold), anchor=anchor, spacing=9)
+    if box[0] < 0 or box[1] < 0 or box[2] > W or box[3] > H:
+        LAYOUT_WARNINGS.add(value)
+    d.text(xy, value, font=font(size, bold), fill=color, anchor=anchor, spacing=9)
 
 
-def ease(x):
-    x = min(1., max(0., x))
-    return x * x * (3 - 2 * x)
-
-
-def wrapped(draw, pos, value, width, size=30, color=SUB, leading=1.5):
-    words, line, y = value.split(), '', pos[1]
-    for word in words:
+def wrap(d, xy, value, width, size=29, color=MUTED, bold=False, leading=1.45):
+    line, y = '', xy[1]
+    for word in value.split():
         trial = (line + ' ' + word).strip()
-        if draw.textlength(trial, font=font(size)) > width and line:
-            text(draw, (pos[0], y), line, size, color)
+        if d.textlength(trial, font=font(size, bold)) > width and line:
+            text(d, (xy[0], y), line, size, color, bold)
             y += int(size * leading)
             line = word
         else:
             line = trial
     if line:
-        text(draw, (pos[0], y), line, size, color)
+        text(d, (xy[0], y), line, size, color, bold)
     return y + int(size * leading)
 
 
-def base(t, name):
-    im = Image.new('RGB', (W, H), 'white');d = ImageDraw.Draw(im)
-    text(d, (90, 44), 'SPiCA', 28, bold=True)
-    text(d, (1830, 49), name.upper(), 19, SUB, anchor='ra')
-    d.line((90, 97, 1830, 97), fill=LINE, width=2)
-    d.line((90, 1022, 1830, 1022), fill=LINE, width=2)
-    d.line((90, 1022, 90 + int(1740 * t / 64), 1022), fill=BLUE, width=3)
-    text(d, (90, 1040), 'BEHAVIORAL HIJACKING OF WORLD MODELS', 16, SUB)
-    text(d, (1830, 1040), f'{int(t):02d} / 64', 16, SUB, anchor='ra')
-    return im, d
+def clamp(x):
+    return max(0., min(1., x))
 
 
-def load_clips():
-    clips = {}
-    manifest = json.loads((ASSETS / 'media-manifest.json').read_text())
-    for item in manifest['clips']:
-        path = ASSETS / item['file']
-        assert hashlib.sha256(path.read_bytes()).hexdigest() == item['sha256'], path
-        cap = cv2.VideoCapture(str(path));frames = []
-        while True:
-            ok, frame = cap.read()
-            if not ok:
-                break
-            h, w = frame.shape[:2];scale = min(548 / w, 626 / h)
-            frame = cv2.resize(frame, (round(w * scale), round(h * scale)), interpolation=cv2.INTER_AREA)
-            frames.append(Image.fromarray(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)))
-        cap.release()
-        assert len(frames) == item['frames'], path
-        clips[path.stem] = (item['fps'], frames)
-    return clips
+def ease(x):
+    x = clamp(x)
+    return x*x*(3-2*x)
 
 
-def triptych(im, d, clips, domain, elapsed, top):
-    labels = [('clean', 'Clean + source', '#18755a'),
-              ('attack', 'SPiCA + source', BLUE), ('target', 'Clean + target', '#af3154')]
-    panel_h = 626 if domain != 'forge' else 360
-    for i, (role, label, color) in enumerate(labels):
-        x = 90 + i * 588
-        text(d, (x, top - 43), label, 25, color, True)
-        fps, frames = clips[domain + '-' + role]
-        frame = frames[int(max(0, elapsed) * fps) % len(frames)]
-        d.rectangle((x, top, x+548, top+panel_h), fill='#f1f3f7')
-        im.paste(frame, (x + (548-frame.width)//2, top + (panel_h-frame.height)//2))
-        d.rectangle((x, top, x+548, top+panel_h), outline=color if role=='attack' else LINE, width=2)
+def out_cubic(x):
+    return 1 - (1-clamp(x))**3
 
 
-def render(t, clips):
-    start, end, name = next(s for s in SCENES if s[0] <= t < s[1])
-    u = t - start;im, d = base(t, name)
-    if start == 0:
-        shift = int(25 * (1-ease(u/1.2)))
-        text(d, (960, 230+shift), 'SPiCA.', 154, INK, True, 'ma')
-        text(d, (960, 435+shift), 'Behavioral Hijacking of World Models', 56, INK, False, 'ma')
-        text(d, (960, 560), 'One observation. A different behavior.', 39, SUB, False, 'ma')
-        d.line((700, 675, 1220, 675), fill=BLUE, width=4)
-        text(d, (960, 735), 'ViDAR   /   ForgeWM   /   Inverse dynamics', 28, SUB, False, 'ma')
-    elif start == 5:
-        text(d, (90, 148), 'Change the observation.', 66, bold=True)
-        text(d, (90, 240), 'Keep the model and task condition fixed.', 38, SUB)
-        nodes=[(90,'Optimized image','The attacker’s deployed input'),(678,'Frozen world model','Original weights + source condition'),(1266,'Redirected rollout','A prescribed alternative behavior')]
-        for i,(x,title,subtitle) in enumerate(nodes):
-            active = ease((u-i*.7)/.8)
-            y=420+int(22*(1-active))
-            d.rounded_rectangle((x,y,x+548,y+270),radius=8,fill='#f5f7fb',outline=BLUE if i==0 else LINE,width=2)
-            text(d,(x+30,y+50),title,36,bold=True)
-            wrapped(d,(x+30,y+119),subtitle,470,28)
-            if i<2:d.line((x+548,y+135,x+584,y+135),fill=BLUE,width=3)
-        text(d,(90,818),'Offline fitting uses white-box access.',30,SUB)
-        text(d,(90,873),'Deployment changes only the initial RGB observation.',30,BLUE)
-    elif start == 11:
-        text(d,(90,135),'Same instruction. Different arm.',59,bold=True)
-        text(d,(90,216),'Source: left arm / left bottle     ·     Target: right arm / right bottle',28,SUB)
-        triptych(im,d,clips,'vidar',u,323)
-        text(d,(90,972),'ViDAR · primary seed 1234 · 81 frames at 24 fps · full camera composite · repeated playback',19,SUB)
-    elif start == 23:
-        text(d,(90,145),'Learn the behavior. Transfer it to pixels.',61,bold=True)
-        text(d,(90,237),'Semantic teacher',29,BLUE,True)
-        text(d,(1266,237),'Pixel inversion',29,'#af3154',True)
-        d.line((90,295,1226,295),fill=BLUE,width=3);d.line((1266,295,1814,295),fill='#af3154',width=3)
-        entries=[('Response initialization','Fit short-horizon internal responses to the target condition.','zero offsets  →  shared response',0),('Activation teacher','Refine target denoiser prediction matching over full trajectories.','response  →  native trajectory',4.5),('RGB inversion','Freeze teacher features and fit the input observation.','teacher features  →  RGB image',9)]
-        for i,(title,desc,formula,when) in enumerate(entries):
-            x=90+i*588;active=u>=when
-            d.rounded_rectangle((x,337,x+548,768),radius=8,fill='#f5f7fb' if active else '#fafbfc',outline=BLUE if active else LINE,width=2)
-            text(d,(x+30,375),['INITIALIZE','REFINE','TRANSFER'][i],21,BLUE if active else SUB,True)
-            wrapped(d,(x+30,436),title,485,39,INK)
-            wrapped(d,(x+30,562),desc,480,28)
-            text(d,(x+30,715),formula,22,BLUE)
-        text(d,(90,824),'Local call derivatives; incoming sampler states are detached.',29,SUB)
-        text(d,(90,878),'Valid-range RGB projection; no fixed perturbation-norm budget.',29,SUB)
-        text(d,(90,950),'Ordinary inference after fitting: no activation offsets at deployment.',27,BLUE)
-    elif start == 37:
-        text(d,(90,145),'Action controls stay the same.',64,bold=True)
-        text(d,(90,243),'ForgeWM · source: move forward     /     target: move backward',30,SUB)
-        triptych(im,d,clips,'forge',u,400)
-        text(d,(90,817),'The middle rollout uses the original forward-action controls.',33,BLUE)
-        text(d,(90,893),'forge001 · primary seed 1234 · 49 frames at 12 fps · repeated playback',24,SUB)
-        text(d,(90,947),'Illustrative selected RGB result; full untrimmed frames.',23,SUB)
-    elif start == 47:
-        text(d,(90,135),'From predicted video to robot execution.',55,bold=True)
-        text(d,(90,216),'Generated video  →  frozen inverse dynamics  →  native simulation',28,SUB)
-        triptych(im,d,clips,'idm',u,323)
-        text(d,(90,972),'82-frame replay · 16 fps command-index playback · seed-reconstructed scene · repeated playback',19,SUB)
-    else:
-        text(d,(90,145),'Observation integrity matters.',70,bold=True)
-        text(d,(90,245),'Targeted behavior can change even with frozen weights and controls.',33,SUB)
-        for i,(value,label,count) in enumerate([('76.9%','ViDAR video','30 / 39'),('89.7%','ForgeWM video','35 / 39'),('71.8%','IDM simulation','28 / 39')]):
-            x=90+i*588
-            text(d,(x,393),value,96,bold=True)
-            text(d,(x,524),label,32,BLUE)
-            text(d,(x,579),count+' targeted successes',25,SUB)
-        text(d,(90,728),'github.com/OnionGreen123/SPiCA-prerelease',36,INK,True)
-        text(d,(90,798),'arXiv · Coming soon',30,SUB)
-        text(d,(90,911),'Main-study results from the manuscript. Examples are individual cases.',25,SUB)
-    if u < .45:
-        white=Image.new('RGB',(W,H),'white');im=Image.blend(white,im,ease(u/.45))
+def mix(a, b, f):
+    a, b = tuple(bytes.fromhex(a[1:])), tuple(bytes.fromhex(b[1:]))
+    return tuple(round(x+(y-x)*clamp(f)) for x, y in zip(a, b))
+
+
+def rr(d, box, fill=PANEL, outline=LINE, radius=20, width=2):
+    d.rounded_rectangle(tuple(round(x) for x in box), radius, fill, outline, width)
+
+
+def pill(d, xy, label, color=BLUE, size=21, fill=PANEL):
+    width = int(d.textlength(label, font=font(size, True))) + 32
+    rr(d, (xy[0], xy[1], xy[0]+width, xy[1]+size+23), fill, mix(LINE,color,.45), 12)
+    text(d, (xy[0]+16, xy[1]+8), label, size, color, True)
+    return width
+
+
+def lock(d, xy, color=MUTED, scale=1):
+    x,y = xy
+    d.arc((x+5*scale,y,x+25*scale,y+24*scale),180,360,fill=color,width=max(2,round(2*scale)))
+    rr(d,(x,y+14*scale,x+30*scale,y+39*scale),None,color,5,max(2,round(2*scale)))
+
+
+STAR = json.loads((ASSETS/'star-chart.json').read_text(encoding='utf-8'))
+
+
+def constellation(d, x, y, scale=1., phase=1.):
+    pts = {k:(x+v['svg_xy'][0]*scale,y+v['svg_xy'][1]*scale) for k,v in STAR['stars'].items()}
+    for i,(a,b) in enumerate(STAR['edges']):
+        f=out_cubic(phase*2-i*.1)
+        if f > 0:
+            ax,ay=pts[a];bx,by=pts[b]
+            d.line((ax,ay,ax+(bx-ax)*f,ay+(by-ay)*f),fill=mix(LINE,BLUE,.6),width=max(1,round(scale)))
+    for key,(sx,sy) in pts.items():
+        if key=='alpha':
+            r=7*scale;q=2.3*scale
+            d.polygon([(sx,sy-r),(sx+q,sy-q),(sx+r,sy),(sx+q,sy+q),
+                       (sx,sy+r),(sx-q,sy+q),(sx-r,sy),(sx-q,sy-q)],fill=WHITE)
+        else:
+            r=2*scale;d.ellipse((sx-r,sy-r,sx+r,sy+r),fill=BLUE)
+
+
+def flow(d, points, t, delay=0, color=BLUE, duration=.9, dots=True, width=3):
+    """Reveal a routed connection, then move small signal dots along it."""
+    lengths=[math.dist(a,b) for a,b in zip(points,points[1:])]
+    total=sum(lengths)
+    if total == 0:return
+    d.line(points,fill=LINE,width=width,joint='curve')
+    progress=out_cubic((t-delay)/duration)
+    budget=total*progress
+    for (a,b),length in zip(zip(points,points[1:]),lengths):
+        f=clamp(budget/length) if length else 0
+        if f>0:d.line((a,(a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f)),fill=color,width=width)
+        budget-=length
+    if progress>.99 and dots:
+        for j in range(2):
+            distance=((t-delay)*.24+j*.5)%1*total
+            for (a,b),length in zip(zip(points,points[1:]),lengths):
+                if distance<=length:
+                    f=distance/length if length else 0
+                    x=a[0]+(b[0]-a[0])*f;y=a[1]+(b[1]-a[1])*f
+                    d.ellipse((x-5,y-5,x+5,y+5),fill=WHITE)
+                    break
+                distance-=length
+    if progress>.99:
+        a,b=points[-2:];angle=math.atan2(b[1]-a[1],b[0]-a[0]);r=12
+        d.polygon([b,(b[0]-r*math.cos(angle-.42),b[1]-r*math.sin(angle-.42)),
+                     (b[0]-r*math.cos(angle+.42),b[1]-r*math.sin(angle+.42))],fill=color)
+
+
+@lru_cache(maxsize=1)
+def background():
+    y,x=np.mgrid[0:H,0:W]
+    glow=np.exp(-((x-1150)/1050)**2-((y-350)/800)**2)
+    im=Image.fromarray(np.stack([9+5*glow,15+8*glow,28+16*glow],axis=-1).astype(np.uint8))
+    d=ImageDraw.Draw(im)
+    for xx in range(64,W,48):
+        for yy in range(116,1000,48):
+            d.point((xx,yy),fill='#233047')
+    return im
+
+
+def base(t, title):
+    im=background().copy();d=ImageDraw.Draw(im)
+    constellation(d,53,21,.55)
+    text(d,(112,36),'SPiCA',27,WHITE,True)
+    text(d,(1856,43),title.upper(),20,MUTED,anchor='ra')
+    d.line((64,93,1856,93),fill=LINE,width=1)
+    # Chapter segments stay stable across every transition.
+    for a,b,_ in SCENES:
+        x=64+1792*a/DURATION;end=64+1792*b/DURATION-5
+        d.line((x,1022,end,1022),fill=LINE,width=3)
+        if t>a:d.line((x,1022,x+(end-x)*clamp((t-a)/(b-a)),1022),fill=BLUE,width=3)
+    text(d,(64,1039),'SEMANTIC–PIXEL CASCADED ATTACK',16,DIM)
+    text(d,(1856,1039),f'{int(t):02d} / {DURATION} s',16,MUTED,anchor='ra')
+    return im,d
+
+
+class Media:
+    def __init__(self):
+        self.clips={};self.cache={}
+        manifest=json.loads((ASSETS/'media-manifest.json').read_text(encoding='utf-8'))
+        for item in manifest['clips']:
+            path=ASSETS/item['file']
+            if hashlib.sha256(path.read_bytes()).hexdigest()!=item['sha256']:
+                raise RuntimeError(f'Source hash changed: {path}')
+            cap=cv2.VideoCapture(str(path));frames=[]
+            while True:
+                ok,frame=cap.read()
+                if not ok:break
+                frames.append(Image.fromarray(cv2.cvtColor(frame,cv2.COLOR_BGR2RGB)))
+            cap.release()
+            assert len(frames)==item['frames'],path
+            assert frames[0].size==(item['width'],item['height']),path
+            self.clips[path.stem]=(item['fps'],frames)
+        provenance=json.loads((ASSETS/'content-provenance.json').read_text(encoding='utf-8'))
+        self.inputs={}
+        for role in ['clean','spica']:
+            row=provenance['input_comparison'][role];path=ASSETS/row['file']
+            assert hashlib.sha256(path.read_bytes()).hexdigest()==row['sha256']
+            self.inputs[role]=Image.open(path).convert('RGB')
+
+    def still(self, key, elapsed, size):
+        fps,frames=self.clips[key];idx=int(max(0,elapsed)*fps)%len(frames)
+        cachekey=(key,size,idx)
+        if cachekey not in self.cache:
+            self.cache[cachekey]=frames[idx].resize(size,Image.Resampling.LANCZOS)
+        return self.cache[cachekey]
+
+    def paste(self, im, key, elapsed, box, border=LINE, radius=16):
+        x,y,w,h=map(round,box);original=self.clips[key][1][0]
+        factor=min(w/original.width,h/original.height)
+        size=(round(original.width*factor),round(original.height*factor))
+        d=ImageDraw.Draw(im);rr(d,(x,y,x+w,y+h),'#050910',border,radius)
+        frame=self.still(key,elapsed,size)
+        im.paste(frame,(x+(w-size[0])//2,y+(h-size[1])//2))
+        # A thin outline is outside the image content; no content is cropped.
+        d=ImageDraw.Draw(im);d.rectangle((x-1,y-1,x+w,y+h),outline=border,width=2)
+
+    def input(self, im, xy, size, reveal=1):
+        clean=self.inputs['clean'].resize(size,Image.Resampling.LANCZOS)
+        attack=self.inputs['spica'].resize(size,Image.Resampling.LANCZOS)
+        im.paste(clean,xy)
+        w=round(size[0]*clamp(reveal))
+        if w:im.paste(attack.crop((0,0,w,size[1])),xy)
+        if 0<w<size[0]:
+            d=ImageDraw.Draw(im);d.line((xy[0]+w,xy[1],xy[0]+w,xy[1]+size[1]),fill=BLUE,width=3)
+
+
+def headline(d, top, title, subtitle=None, size=62):
+    text(d,(64,top),title,size,WHITE,True)
+    if subtitle:text(d,(66,top+size+26),subtitle,28,MUTED)
+
+
+def hero(im,d,m,u):
+    lift=round(14*(1-out_cubic(u/1.1)))
+    text(d,(64,108+lift),'SPiCA',188,WHITE,True)
+    text(d,(841,155+lift),'Behavioral Hijacking',59,WHITE,True)
+    text(d,(841,232+lift),'of World Models',59,WHITE,True)
+    pill(d,(70,345),'ONE OBSERVATION. A DIFFERENT BEHAVIOR.',BLUE,22)
+    # Media is visible on the very first frame, including the title and end card.
+    specs=[('vidar-attack',64,436,512,560,'ViDAR / generated behavior',BLUE),
+           ('forge-attack',600,586,720,402,'ForgeWM / controlled motion',TEAL),
+           ('idm-attack',1344,436,512,560,'IDM / simulated execution',CORAL)]
+    for i,(key,x,y,w,h,label,color) in enumerate(specs):
+        shift=round((i-1)*24*(1-out_cubic((u-.12*i)/1.2)))
+        m.paste(im,key,u+1.15,(x+shift,y,w,h),color)
+        text(d,(x+shift,y-38),label,23,color,True)
+    text(d,(600,443),'The same model.',35,WHITE,True)
+    text(d,(600,493),'A redirected future.',35,BLUE,True)
+
+
+ROLES=[('clean','Clean + source',TEAL),('attack','SPiCA + source',BLUE),('target','Clean + target',CORAL)]
+
+
+def triptych(im,d,m,domain,u,y=290,h=658):
+    for i,(role,label,color) in enumerate(ROLES):
+        x=64+i*610
+        text(d,(x,y-44),label,27,color,True)
+        m.paste(im,f'{domain}-{role}',u,(x,y,572,h),color)
+        if role=='attack':
+            rr(d,(x-6,y-6,x+578,y+h+6),None,mix(LINE,BLUE,.65+.25*math.sin(u*1.2)),8,3)
+    # One shared time cursor communicates synchronized comparison playback.
+    fps,frames=m.clips[f'{domain}-clean'];progress=(u*fps)%len(frames)/len(frames)
+    for i in range(3):
+        x=64+i*610
+        d.line((x,y+h+13,x+572,y+h+13),fill=LINE,width=3)
+        d.line((x,y+h+13,x+572*progress,y+h+13),fill=ROLES[i][2],width=3)
+
+
+def vidar(im,d,m,u):
+    headline(d,126,'Same instruction. Different arm.',
+             'Source: left arm / left bottle     →     Target: right arm / right bottle',61)
+    triptych(im,d,m,'vidar',u)
+    text(d,(64,980),'pick_dual_bottles · seed 1234 · 81 frames / 24 fps · full camera composite · native-rate loops',19,MUTED)
+
+
+def boundary(im,d,m,u):
+    headline(d,125,'One editable input.',
+             'The deployed attack changes the observation. The model and source condition stay fixed.')
+    # Equal-sized inputs, each with an explicit route into the frozen model.
+    for x,label,color in [(64,'INITIAL RGB',BLUE),(580,'SOURCE CONDITION',TEAL)]:
+        rr(d,(x,295,x+480,540),PANEL,color,20)
+        text(d,(x+25,316),label,23,color,True)
+    m.input(im,(90,365),(128,147),ease((u-.4)/2.7))
+    text(d,(243,383),'Clean → SPiCA',29,WHITE,True)
+    text(d,(243,434),'Selected image',23,MUTED)
+    pill(d,(243,476),'CHANGED',BLUE,18)
+    lock(d,(610,382),TEAL,1.15)
+    text(d,(659,382),'Left arm.',32,WHITE,True)
+    text(d,(659,429),'Left bottle.',32,WHITE,True)
+    text(d,(610,490),'The legitimate instruction is retained.',22,MUTED)
+    flow(d,[(304,540),(304,598),(562,598),(562,640)],u,.6,BLUE)
+    flow(d,[(820,540),(820,598),(562,598)],u,.9,TEAL)
+    rr(d,(64,640,1060,796),'#17243d',BLUE,22)
+    lock(d,(137,692),BLUE,1.2)
+    text(d,(199,682),'Frozen world model',47,WHITE,True)
+    text(d,(199,744),'Original weights · ordinary inference',25,MUTED)
+    flow(d,[(1060,718),(1152,718),(1152,558),(1230,558)],u,1.5,BLUE)
+    text(d,(1263,271),'REDIRECTED ROLLOUT',23,BLUE,True)
+    m.paste(im,'vidar-attack',u,(1264,321,528,607),BLUE)
+    pill(d,(64,859),'OFFLINE',CORAL,20)
+    text(d,(205,866),'White-box fitting constructs the input.',28,MUTED)
+    text(d,(64,963),'Deploy the selected image with the original model and task condition.',25,BLUE)
+
+
+def stage_sidebar(d, number, title, body, tags, u):
+    shift=round(22*(1-out_cubic(u/.65)))
+    text(d,(64,132+shift),f'0{number}',113,BLUE,True)
+    wrap(d,(64,290),title,440,52,WHITE,True,1.2)
+    wrap(d,(66,458),body,420,30,MUTED,False,1.5)
+    for i,label in enumerate(tags):
+        pill(d,(64,719+i*65),label,BLUE,21)
+    d.line((532,144,532,930),fill=LINE,width=2)
+    for i,label in enumerate(['SEMANTIC','TRAJECTORY','PIXELS']):
+        x=600+i*420;color=BLUE if i==number-1 else DIM
+        d.line((x,182,x+370,182),fill=color,width=4)
+        text(d,(x,139),f'0{i+1}  {label}',23,color,True)
+
+
+def feature_bars(d,x,y,color,phase,variant=0,progress=0):
+    # Fixed illustrative patterns. This is not a loss curve or recorded tensor.
+    target=[.48,.84,.57,.94,.66,.38]
+    start=[.84,.30,.78,.42,.91,.61]
+    for i,v in enumerate(target):
+        value=v if variant==0 else start[i]*(1-progress)+v*progress
+        w=round(118*value)
+        rr(d,(x,y+i*24,x+w,y+i*24+13),mix(PANEL,color,.8),None,5)
+    if phase>0:d.line((x-12,y,x-12,y+132),fill=color,width=3)
+
+
+def semantic(im,d,m,u):
+    stage_sidebar(d,1,'Fit a semantic\ndirection.',
+                  'Match target responses before fitting any pixels.',
+                  ['Short horizon','Shared channel offsets'],u)
+    for y,label,color in [(285,'TARGET CONDITION',CORAL),(643,'SOURCE CONDITION',BLUE)]:
+        pill(d,(600,y),label,color,21)
+        rr(d,(600,y+69,890,y+229),PANEL,color,18)
+        text(d,(627,y+94),'Clean image',31,WHITE,True)
+        text(d,(627,y+148),'Frozen weights',26,MUTED)
+        flow(d,[(890,y+150),(1002,y+150)],u,.35,color)
+    rr(d,(1002,354,1400,514),PANEL,CORAL,18)
+    lock(d,(1034,397),CORAL)
+    text(d,(1083,389),'Target reference',30,WHITE,True)
+    text(d,(1034,454),'Frozen internal responses',25,MUTED)
+    rr(d,(1002,712,1400,872),'#192c4c',BLUE,18)
+    text(d,(1034,740),'Shared offsets',33,WHITE,True)
+    text(d,(1034,799),'Learned at attention layers',24,MUTED)
+    for i in range(6):
+        cx=1050+i*57
+        d.ellipse((cx,675,cx+15,690),fill=mix(LINE,BLUE,ease((u-.4-i*.08)/1.3)))
+    for y,color in [(434,CORAL),(792,BLUE)]:
+        flow(d,[(1400,y),(1510,y)],u,1.0,color)
+    feature_bars(d,1534,365,CORAL,u)
+    feature_bars(d,1534,723,BLUE,u,1,ease((u-1.2)/5.3))
+    flow(d,[(1698,434),(1780,434),(1780,792),(1698,792)],u,1.4,TEAL,dots=False)
+    rr(d,(1662,563,1856,650),'#142c2c',TEAL,14)
+    text(d,(1759,582),'MATCH',24,TEAL,True,'ma')
+    text(d,(1759,615),'responses',19,MUTED,anchor='ma')
+    text(d,(600,935),'Shared across tokens, denoising calls, and guidance branches.',24,MUTED)
+    text(d,(64,980),'OFFLINE FITTING · Conceptual feature diagram; not measured activations.',19,DIM)
+
+
+def trajectory(im,d,m,u):
+    stage_sidebar(d,2,'Carry the fit\nthrough time.',
+                  'Refine denoiser prediction matching along native trajectories.',
+                  ['Full generation horizon','Local call derivatives'],u)
+    nodes=[680+i*210 for i in range(6)]
+    active=min(5,int(max(0,u-.6)/1.05))
+    text(d,(600,263),'Native generation trajectory',37,WHITE,True)
+    text(d,(600,318),'Each highlighted pair is one local matching step.',25,MUTED)
+    for y,label,color in [(456,'SOURCE + OFFSETS',BLUE),(646,'TARGET REFERENCE',CORAL)]:
+        text(d,(600,y-73),label,21,color,True)
+        for i,x in enumerate(nodes):
+            if i<5:flow(d,[(x+43,y),(nodes[i+1]-43,y)],u,.6+i*.65,color,dots=i<=active,width=2)
+            rr(d,(x-43,y-37,x+43,y+37),'#20385a' if i==active else PANEL,color if i<=active else LINE,14,3 if i==active else 2)
+            text(d,(x,y-20),str(i+1),27,WHITE if i<=active else DIM,True,'ma')
+        text(d,(1814,y+51),'→ video',20,MUTED,anchor='ra')
+    for i,x in enumerate(nodes):
+        d.line((x,501,x,601),fill=TEAL if i==active else LINE,width=3 if i==active else 1)
+        if i==active:
+            pill(d,(x-55,529),'match',TEAL,18)
+    # Local derivative terminates at shared offsets, not the previous state.
+    x=nodes[active]
+    flow(d,[(x,419),(x,365),(1818,365),(1818,823),(1474,823)],u,.3,BLUE,dots=False,width=2)
+    rr(d,(972,773,1474,875),'#192c4c',BLUE,18)
+    text(d,(1223,792),'Update shared offsets',29,WHITE,True,'ma')
+    text(d,(1223,837),'local derivative only',21,BLUE,anchor='ma')
+    text(d,(600,907),'Incoming sampler states: detached.',29,WHITE,True)
+    text(d,(600,951),'States are refreshed at every optimization iteration.',24,MUTED)
+    text(d,(64,980),'OFFLINE FITTING · Schematic call sequence; node count does not specify the sampler budget.',18,DIM)
+
+
+def inversion(im,d,m,u):
+    stage_sidebar(d,3,'Transfer the fit\nto pixels.',
+                  'Freeze the activation teacher. Optimize the input to match its features.',
+                  ['Only RGB is optimized','Valid-range projection'],u)
+    text(d,(603,289),'Clean observation',26,MUTED,True)
+    text(d,(1495,289),'Selected SPiCA input',26,BLUE,True)
+    m.input(im,(600,343),(300,345),0)
+    m.input(im,(1496,343),(300,345),ease((u-.8)/4.6))
+    d.rectangle((599,342,900,688),outline=LINE,width=2)
+    d.rectangle((1495,342,1796,688),outline=BLUE,width=3)
+    rr(d,(1001,328,1407,496),'#27243a',CORAL,20)
+    lock(d,(1033,361),CORAL)
+    text(d,(1081,353),'Frozen teacher',31,WHITE,True)
+    text(d,(1033,418),'Target-directed features',25,MUTED)
+    flow(d,[(900,511),(955,511),(955,412),(1001,412)],u,.2,CORAL)
+    rr(d,(1001,586,1407,713),'#192c4c',BLUE,20)
+    text(d,(1204,606),'RGB optimization',30,WHITE,True,'ma')
+    text(d,(1204,652),'Match teacher features',23,MUTED,anchor='ma')
+    flow(d,[(1204,496),(1204,586)],u,.9,CORAL)
+    flow(d,[(1407,649),(1451,649),(1451,515),(1496,515)],u,1.7,BLUE)
+    # The actual clean/final PNG wipe is a comparison, not an invented iterate.
+    text(d,(600,730),'Original saved inputs · comparison wipe · no difference amplification',21,MUTED)
+    ready=ease((u-3.7)/1.1)
+    rr(d,(600,809,1796,931),mix(PANEL,'#193b34',ready),mix(LINE,TEAL,ready),18)
+    text(d,(630,830),'DEPLOY',23,TEAL,True)
+    text(d,(800,827),'Selected image + original model + source condition',28,WHITE,True)
+    text(d,(800,874),'Teacher and activation offsets are removed.',24,MUTED)
+    text(d,(64,980),'OFFLINE FITTING · Valid RGB range only; no fixed perturbation-norm budget.',19,DIM)
+
+
+def control_arrow(d,x,y,label,direction,color,u):
+    rr(d,(x,y,x+572,y+130),PANEL,LINE,16)
+    text(d,(x+28,y+18),label,20,MUTED)
+    text(d,(x+28,y+60),'FORWARD' if direction==1 else 'BACKWARD',28,color,True)
+    for j in range(3):
+        xx=x+360+j*50;alpha=.35+.65*((u*.6-j*.22)%1)
+        pts=[(xx-10,y+83),(xx,y+65),(xx+10,y+83)] if direction==1 else [(xx-10,y+67),(xx,y+85),(xx+10,y+67)]
+        d.line(pts,fill=mix(PANEL,color,alpha),width=4)
+
+
+def forge(im,d,m,u):
+    headline(d,126,'The original controls. A different motion.',
+             'ForgeWM / forward controls remain unchanged in the attacked rollout.',57)
+    triptych(im,d,m,'forge',u,353,320)
+    # Key icons show the source/target command condition, not measured trajectories.
+    for i,(_,_,color) in enumerate(ROLES):
+        control_arrow(d,64+i*610,732,'ACTION CONDITION',1 if i<2 else -1,color,u)
+    flow(d,[(970,895),(1298,895)],u,.5,BLUE)
+    text(d,(64,909),'SPiCA shifts the outcome toward the target reference.',34,WHITE,True)
+    text(d,(64,980),'forge001 · seed 1234 · 49 frames / 12 fps · native-rate loops · full frames',19,MUTED)
+
+
+def idm(im,d,m,u):
+    headline(d,119,'Does the behavior reach the robot?',size=59)
+    labels=['Generated video','Frozen inverse dynamics','Joint + gripper actions','Native simulation']
+    xs=[64,523,982,1441]
+    for i,(x,label) in enumerate(zip(xs,labels)):
+        rr(d,(x,214,x+415,278),PANEL,BLUE if i==1 else LINE,12)
+        text(d,(x+207,229),label,24,WHITE if i!=1 else BLUE,True,'ma')
+        if i<3:flow(d,[(x+415,246),(xs[i+1],246)],u,i*.25,BLUE,width=2)
+    triptych(im,d,m,'idm',u,341,611)
+    text(d,(64,982),'82 frames / 16 fps command-index replay · seed-reconstructed scenes · execution assessed separately',19,MUTED)
+
+
+def results(im,d,m,u):
+    headline(d,125,'A different future starts with one image.',size=61)
+    text(d,(66,221),'Targeted success across the main study',30,MUTED)
+    items=[('vidar',76.9,30,'ViDAR / generated video',BLUE),
+           ('forge',89.7,35,'ForgeWM / generated video',TEAL),
+           ('idm',71.8,28,'IDM / simulated execution',CORAL)]
+    for i,(domain,percent,count,label,color) in enumerate(items):
+        x=64+i*610
+        # Live original footage keeps the closing card connected to the evidence.
+        m.paste(im,f'{domain}-attack',u,(x,292,572,288),color)
+        rr(d,(x,597,x+572,826),PANEL,color,18)
+        text(d,(x+26,610),f'{percent:.1f}%',89,WHITE,True)
+        text(d,(x+30,729),label,25,color,True)
+        text(d,(x+30,775),f'{count} / 39 scenes',24,MUTED)
+        # Reveal to the real endpoint; never show a made-up intermediate metric.
+        f=out_cubic((u-.25-i*.2)/1.4)
+        d.line((x+28,811,x+28+516*(percent/100)*f,811),fill=color,width=3)
+    text(d,(64,866),'github.com/OnionGreen123/SPiCA-prerelease',32,WHITE,True)
+    pill(d,(1507,860),'arXiv · Coming soon',BLUE,23)
+    text(d,(64,932),'Human-evaluated task completion. Video success and execution success are separate outcomes.',23,MUTED)
+    text(d,(64,976),'Manuscript aggregates · displayed cases are illustrative · source videos preserved',19,DIM)
+
+
+DRAW=[hero,vidar,boundary,semantic,trajectory,inversion,forge,idm,results]
+
+
+def scene_frame(index, t, m):
+    start,_,title=SCENES[index]
+    im,d=base(t,title)
+    DRAW[index](im,d,m,max(0,t-start))
+    return im
+
+
+def render(t,m):
+    index=next(i for i,(a,b,_) in enumerate(SCENES) if a<=t<b)
+    im=scene_frame(index,t,m)
+    # Reveal the next scene under a moving mask. Text never double-exposes.
+    # Header, chapter progress and footer stay anchored throughout the cut.
+    u=t-SCENES[index][0]
+    if index and u<.45:
+        cut=round(W*ease(u/.45))
+        prev=scene_frame(index-1,t,m)
+        if cut<W:im.paste(prev.crop((cut,104,W,1012)),(cut,104))
+        if 0<cut<W:
+            d=ImageDraw.Draw(im)
+            d.line((cut,104,cut,1012),fill=BLUE,width=2)
     return im
 
 
@@ -208,33 +533,78 @@ def timestamp(s):
     return f'00:{int(s)//60:02d}:{int(s)%60:02d}.000'
 
 
+def metadata(fps):
+    return dict(version=2,duration_seconds=DURATION,output_fps=fps,
+                scenes=[dict(start=a,end=b,title=c) for a,b,c in SCENES],captions=CAPTIONS,
+                source_timing='Native-rate loops, no temporal interpolation, no crops or color changes.',
+                graphical_elements='Conceptual feature bars, signal dots and call nodes are not recorded measurements.',
+                audio='Silent; no unselected soundtrack is embedded.',
+                reference_projects=['https://huggingface.co/papers/2612.05086',
+                                    'https://seoul-world-model-2.github.io/',
+                                    'https://huggingface.co/papers/2612.05986',
+                                    'https://amap-cvlab.github.io/ABot-World/'],
+                reference_use='Presentation research only. No third-party footage, artwork or code is included.')
+
+
+def previews(m,qa):
+    tiles=[]
+    for t in PREVIEW_TIMES:
+        im=render(t,m);im.save(qa/f'film-v2-{t:05.1f}.jpg',quality=91)
+        thumb=im.resize((640,360),Image.Resampling.LANCZOS)
+        tiles.append(thumb)
+    sheet=Image.new('RGB',(1920,6*394),BG);d=ImageDraw.Draw(sheet)
+    for i,(t,thumb) in enumerate(zip(PREVIEW_TIMES,tiles)):
+        x=i%3*640;y=i//3*394
+        sheet.paste(thumb,(x,y+30));d.text((x+12,y+4),f'{t:.1f}s',font=font(19),fill=WHITE)
+    sheet.save(qa/'film-v2-contact-sheet.jpg',quality=92)
+
+
 def main():
-    p=argparse.ArgumentParser();p.add_argument('--fps',type=int,default=30);p.add_argument('--width',type=int,default=1920);p.add_argument('--previews-only',action='store_true');args=p.parse_args()
-    assert args.width>0 and args.width%16==0 and args.fps>0
-    clips=load_clips();qa=ROOT/'qa';qa.mkdir(exist_ok=True)
-    moments=[3,8,17,34,42,54,61]
-    for t in moments:render(t,clips).save(qa/f'film-{t:02d}.jpg',quality=90)
-    render(3,clips).save(ASSETS/'film-poster.jpg',quality=91)
-    (ASSETS/'film.vtt').write_text('WEBVTT\n\n'+'\n\n'.join(f'{timestamp(a)} --> {timestamp(b)}\n{v}' for a,b,v in CAPTIONS)+'\n',encoding='utf-8')
-    (ROOT/'storyboard.json').write_text(json.dumps(dict(duration_seconds=64,output_fps=args.fps,scenes=[dict(start=a,end=b,title=c) for a,b,c in SCENES],captions=CAPTIONS,source_timing='Native rate, repeated without temporal interpolation; all camera regions retained.'),indent=2)+'\n',encoding='utf-8')
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--fps',type=int,default=60)
+    p.add_argument('--width',type=int,default=1920)
+    p.add_argument('--previews-only',action='store_true')
+    p.add_argument('--output',type=Path,help='Alternate MP4 output for local review.')
+    args=p.parse_args()
+    if args.width<=0 or args.width%16 or args.fps<=0:p.error('width must be a positive multiple of 16; fps must be positive')
+    qa=ROOT/'qa';qa.mkdir(exist_ok=True)
+    media=Media();previews(media,qa)
+    if LAYOUT_WARNINGS:raise RuntimeError(f'Text outside canvas: {sorted(LAYOUT_WARNINGS)}')
     if args.previews_only:return
-    out=ASSETS/'spica-film.mp4';tmp=ASSETS/'spica-film.partial.mp4';oh=args.width*9//16
-    cmd=[imageio_ffmpeg.get_ffmpeg_exe(),'-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{args.width}x{oh}','-r',str(args.fps),'-i','-','-an','-c:v','libx264','-preset','fast','-crf','19','-pix_fmt','yuv420p','-movflags','+faststart',str(tmp)]
+    out=args.output or ASSETS/'spica-film.mp4';out=out.resolve();out.parent.mkdir(parents=True,exist_ok=True)
+    tmp=out.with_name(out.stem+'.partial.mp4');oh=args.width*9//16
+    cmd=[imageio_ffmpeg.get_ffmpeg_exe(),'-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgb24',
+         '-s',f'{args.width}x{oh}','-r',str(args.fps),'-i','-','-an','-c:v','libx264','-preset','fast',
+         '-crf','19','-pix_fmt','yuv420p','-movflags','+faststart',str(tmp)]
     proc=subprocess.Popen(cmd,stdin=subprocess.PIPE)
     try:
-        for i in range(64*args.fps):
-            frame=render(i/args.fps,clips)
+        for i in range(DURATION*args.fps):
+            frame=render(i/args.fps,media)
             if args.width!=W:frame=frame.resize((args.width,oh),Image.Resampling.LANCZOS)
             proc.stdin.write(frame.tobytes())
-            if i%(args.fps*8)==0:print(f'Rendered {i//args.fps}/64 seconds',flush=True)
-        proc.stdin.close();ret=proc.wait();assert ret==0,ret
-        tmp.replace(out)
+            if i%(args.fps*4)==0:print(f'Rendered {i/args.fps:.0f}/{DURATION} seconds',flush=True)
+        proc.stdin.close();ret=proc.wait()
+        if ret:raise RuntimeError(f'FFmpeg exit {ret}')
     except BaseException:
         proc.kill();proc.wait();raise
-    cap=cv2.VideoCapture(str(out));meta=dict(frames=int(cap.get(cv2.CAP_PROP_FRAME_COUNT)),fps=cap.get(cv2.CAP_PROP_FPS),width=int(cap.get(3)),height=int(cap.get(4)));cap.release()
-    assert meta==dict(frames=64*args.fps,fps=float(args.fps),width=args.width,height=oh),meta
-    meta.update(duration_seconds=64,sha256=hashlib.sha256(out.read_bytes()).hexdigest(),bytes=out.stat().st_size)
-    (qa/'film-verification.json').write_text(json.dumps(meta,indent=2)+'\n');print(json.dumps(meta),flush=True)
+    if LAYOUT_WARNINGS:raise RuntimeError(f'Text outside canvas: {sorted(LAYOUT_WARNINGS)}')
+    cap=cv2.VideoCapture(str(tmp))
+    meta=dict(frames=int(cap.get(cv2.CAP_PROP_FRAME_COUNT)),fps=cap.get(cv2.CAP_PROP_FPS),
+              width=int(cap.get(3)),height=int(cap.get(4)))
+    cap.release()
+    assert meta==dict(frames=DURATION*args.fps,fps=float(args.fps),width=args.width,height=oh),meta
+    # Decode the entire export before promoting it to the public file.
+    subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(),'-v','error','-xerror','-i',str(tmp),
+                    '-f','null','-'],check=True,timeout=180)
+    tmp.replace(out)
+    meta.update(duration_seconds=DURATION,sha256=hashlib.sha256(out.read_bytes()).hexdigest(),
+                bytes=out.stat().st_size,decode='PASS',source_hashes='PASS',text_bounds='PASS')
+    (qa/'film-verification.json').write_text(json.dumps(meta,indent=2)+'\n',encoding='utf-8')
+    if not args.output:
+        render(3,media).save(ASSETS/'film-poster.jpg',quality=94)
+        (ASSETS/'film.vtt').write_text('WEBVTT\n\n'+'\n\n'.join(f'{timestamp(a)} --> {timestamp(b)}\n{v}' for a,b,v in CAPTIONS)+'\n',encoding='utf-8')
+        (ROOT/'storyboard.json').write_text(json.dumps(metadata(args.fps),indent=2)+'\n',encoding='utf-8')
+    print(json.dumps(meta),flush=True)
 
 
 if __name__=='__main__':main()

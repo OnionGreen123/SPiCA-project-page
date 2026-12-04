@@ -2,7 +2,7 @@
 
 [Visit the project website](https://oniongreen123.github.io/SPiCA-project-page/)
 
-Buildless research project page and deterministic, code-rendered 64-second film.
+Buildless research project page and deterministic, code-rendered 76-second film.
 The method implementation lives in the separate [SPiCA repository](https://github.com/OnionGreen123/SPiCA-prerelease).
 
 ## Preview
@@ -20,8 +20,10 @@ python tools/render_film.py
 
 The renderer uses Pillow for typography and time-indexed motion graphics, OpenCV
 for source-frame decoding, and FFmpeg for H.264 output. It creates a 1920×1080,
-30 fps, 64-second MP4, a poster, WebVTT captions, and `storyboard.json`.
+60 fps, 76-second MP4, a poster, WebVTT captions, and `storyboard.json`.
 For a smaller render use `--width 1280`; for scene checks use `--previews-only`.
+Use `--output qa/review.mp4` to render a review copy without replacing published
+media. Previews and contact sheets are written to the ignored `qa/` directory.
 On systems without Segoe UI or DejaVu Sans, set `SPICA_FONT` and
 `SPICA_FONT_BOLD` to installed TTF files. Fonts are not redistributed.
 
@@ -30,6 +32,25 @@ All views are retained; clips repeat at their native rate within the film.
 ViDAR and IDM use the bottle-selection case, while ForgeWM uses `forge001`.
 These are illustrative examples. Main-study percentages come from the manuscript,
 not from the displayed clips. No model inference is run by this project.
+
+The film opens on moving examples from ViDAR, ForgeWM and IDM, then follows an
+observation through the frozen model. Three animated diagrams explain semantic
+response fitting, trajectory refinement with local call derivatives, and RGB
+inversion. Source/attack/target comparisons retain a shared playback clock. The
+closing card pairs the reported counts with live experiment footage.
+
+Signal dots, feature bars, and trajectory nodes are conceptual illustrations,
+not measured tensors or optimization traces. The RGB wipe compares the actual
+saved clean and selected inputs. Source clips retain their colors, complete
+frames and original timing; 60 fps applies to graphics and transitions.
+
+Motion-design references were selected from Hugging Face Daily Papers:
+[Seoul World Model 2](https://huggingface.co/papers/2612.05086), especially its
+[animated input-to-output explanation](https://seoul-world-model-2.github.io/),
+and [ABot-World-0.5](https://huggingface.co/papers/2612.05986), especially its
+[footage-led launch film](https://amap-cvlab.github.io/ABot-World/).
+These informed presentation only; the renderer and all published footage are
+from this project. The film remains silent and captioned.
 
 ## Editing
 
@@ -67,7 +88,8 @@ and a wipe comparison of the actual saved clean and selected attack PNGs.
 The benchmark description and aggregate results follow the manuscript; data
 release remains separate on Hugging Face. No baseline or robustness runner is
 included here. See `docs/assets/content-provenance.json` for content and image
-provenance. The page retains the original silent film and original video files.
+provenance. The page features the revised project film and unchanged original
+experiment video files.
 
 GitHub Pages publishes `main:/docs` after every push. The site needs no build
 step; `.nojekyll` serves the static files directly. Local previews and QA outputs

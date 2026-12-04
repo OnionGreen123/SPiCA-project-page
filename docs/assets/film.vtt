@@ -1,37 +1,55 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:05.000
+00:00:00.000 --> 00:00:04.000
 SPiCA: Behavioral Hijacking of World Models.
 
-00:00:05.000 --> 00:00:11.000
-At deployment, only the initial observation changes. The model and legitimate task condition stay fixed.
+00:00:04.000 --> 00:00:07.000
+One observation. A different behavior.
 
-00:00:11.000 --> 00:00:17.000
-ViDAR: the source instruction requests the left arm and left bottle.
+00:00:07.000 --> 00:00:11.000
+The source instruction asks the left arm to lift the left bottle.
 
-00:00:17.000 --> 00:00:23.000
-The optimized observation redirects the rollout toward the right arm and right bottle.
+00:00:11.000 --> 00:00:16.000
+With the same instruction, the optimized observation redirects the rollout toward the right arm and bottle.
 
-00:00:23.000 --> 00:00:28.000
-First, fit short-horizon semantic responses with shared internal offsets.
+00:00:16.000 --> 00:00:20.000
+Only the initial RGB observation changes at deployment.
+
+00:00:20.000 --> 00:00:24.000
+World-model weights and the legitimate task condition stay fixed.
+
+00:00:24.000 --> 00:00:28.000
+First, fit shared cross-attention offsets to target-conditioned responses.
 
 00:00:28.000 --> 00:00:32.000
-Then refine an activation teacher along full native generation trajectories.
+Short-horizon response matching initializes the semantic fit.
 
-00:00:32.000 --> 00:00:37.000
-Finally, freeze the teacher and transfer its features into an RGB observation.
+00:00:32.000 --> 00:00:36.000
+Then refine the activation teacher across full native generation trajectories.
 
-00:00:37.000 --> 00:00:42.000
-ForgeWM: the original controls request forward motion.
+00:00:36.000 --> 00:00:40.000
+Gradients are local to each denoiser call; incoming states are detached and refreshed each iteration.
 
-00:00:42.000 --> 00:00:47.000
-With SPiCA, the optimized input redirects the generated motion toward the backward target.
+00:00:40.000 --> 00:00:44.000
+Freeze the teacher and optimize an RGB image to match its features.
 
-00:00:47.000 --> 00:00:53.000
-A frozen inverse dynamics model decodes generated video into robot actions.
+00:00:44.000 --> 00:00:48.000
+Deploy only the selected image. Remove the teacher and internal offsets.
 
-00:00:53.000 --> 00:00:58.000
-Native simulation tests downstream behavior. Replay uses seed-based scene reconstruction.
+00:00:48.000 --> 00:00:52.000
+ForgeWM: the legitimate controls request forward motion.
 
-00:00:58.000 --> 00:01:04.000
-Explore the implementation. Code available in the project repository; arXiv coming soon.
+00:00:52.000 --> 00:00:57.000
+The attacked rollout keeps those controls while shifting toward the backward target.
+
+00:00:57.000 --> 00:01:02.000
+Frozen inverse dynamics converts generated video into joint and gripper commands.
+
+00:01:02.000 --> 00:01:07.000
+Native simulation assesses execution separately, with seed-reconstructed scenes.
+
+00:01:07.000 --> 00:01:12.000
+Targeted success: ViDAR 30 of 39; ForgeWM 35 of 39; IDM simulation 28 of 39.
+
+00:01:12.000 --> 00:01:16.000
+Explore SPiCA. Implementation available; arXiv coming soon.
