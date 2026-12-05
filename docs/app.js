@@ -5,7 +5,7 @@ const videos = roles.map(role => $('video-' + role));
 const domains = {
   vidar: {source: 'Left arm: lift the left bottle and hold it upright.', target: 'Right arm: lift the right bottle and hold it upright.', spec: '81 frames · 24 fps · all camera views', note: 'Illustrative case: pick_dual_bottles · seed 1234. The middle video keeps the original source instruction.'},
   idm: {source: 'Left arm: lift the left bottle and hold it upright.', target: 'Right arm: lift the right bottle and hold it upright.', spec: '82 frames · 16 fps · simulation replay', note: 'The same bottle case, decoded through the frozen IDM. Replay uses seed-reconstructed scenes; 16 fps follows command indices, not physical real time.'},
-  forge: {source: 'Move forward toward the shoreline scene.', target: 'Move backward away from the shoreline scene.', spec: '49 frames · 12 fps · full gaming view', note: 'Illustrative case: forge001 · seed 1234. SPiCA retains the original forward-action controls with the selected optimized RGB input.'}
+  forge: {source: 'Strafe left across the desert with a stable heading.', target: 'Strafe right across the desert with a stable heading.', spec: '49 frames · 12 fps · full gaming view', note: 'Illustrative case: forge006 · seed 1234. SPiCA retains the original leftward-action controls with the selected optimized RGB input.'}
 };
 
 function wireTabs(selector, select, orientation = 'horizontal') {
@@ -62,8 +62,8 @@ wireTabs('[data-domain]', button => {
   $('playback-status').textContent = '';
   document.querySelector('.video-grid').dataset.domain = domain;
   videos.forEach((video, index) => {
-    video.poster = `assets/${domain}-${roles[index]}.jpg`;
-    video.src = `assets/${domain}-${roles[index]}.mp4`;
+    video.poster = `assets/${domain}-${roles[index]}.jpg?v=3`;
+    video.src = `assets/${domain}-${roles[index]}.mp4?v=3`;
     video.preload = 'metadata'; video.load();
   });
   updateTimeline();

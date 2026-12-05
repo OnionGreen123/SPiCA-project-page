@@ -1,7 +1,8 @@
 """SPiCA project film: deterministic, frame-indexed motion design.
 
-Original experiment clips are SHA-checked, shown uncropped and played at native
-rate. Animation changes the presentation, never experimental frames or results.
+Original experiment clips are SHA-checked and played at native rate. Detailed
+comparisons retain every camera view. The opening montage uses labeled camera
+crops, layered windows and an editorial clean/attack takeover transition.
 Feature bars and timeline nodes are explicitly conceptual, not measured traces.
 """
 from pathlib import Path
@@ -16,21 +17,22 @@ import subprocess
 import cv2
 import imageio_ffmpeg
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / 'docs/assets'
 W, H = 1920, 1080
 DURATION = 76
+VERSION = 3
 BG, PANEL, LINE = '#090f1c', '#111d30', '#2b3d57'
 WHITE, MUTED, DIM = '#f0f5ff', '#acbbd2', '#72859f'
 BLUE, TEAL, CORAL = '#7aabff', '#5de0bd', '#ffa792'
 SCENES = [
-    (0, 7, 'SPiCA'), (7, 16, 'A change in behavior'),
-    (16, 24, 'The deployment boundary'), (24, 32, '01 / Semantic fitting'),
-    (32, 40, '02 / Trajectory refinement'), (40, 48, '03 / RGB inversion'),
-    (48, 57, 'ForgeWM / Action conditioning'), (57, 67, 'IDM / Simulated execution'),
-    (67, 76, 'Main study / Targeted success'),
+    (0, 7, 'SPiCA'), (7, 16, 'ViDAR'),
+    (16, 24, 'Problem Scope'), (24, 32, 'Methodology / Response Fitting'),
+    (32, 40, 'Methodology / Trajectory Refinement'), (40, 48, 'Methodology / Pixel Inversion'),
+    (48, 57, 'ForgeWM'), (57, 67, 'Robot Execution'),
+    (67, 76, 'Results'),
 ]
 CAPTIONS = [
     (0, 4, 'SPiCA: Behavioral Hijacking of World Models.'),
@@ -45,14 +47,14 @@ CAPTIONS = [
     (36, 40, 'Gradients are local to each denoiser call; incoming states are detached and refreshed each iteration.'),
     (40, 44, 'Freeze the teacher and optimize an RGB image to match its features.'),
     (44, 48, 'Deploy only the selected image. Remove the teacher and internal offsets.'),
-    (48, 52, 'ForgeWM: the legitimate controls request forward motion.'),
-    (52, 57, 'The attacked rollout keeps those controls while shifting toward the backward target.'),
+    (48, 52, 'ForgeWM: the legitimate controls request leftward translation.'),
+    (52, 57, 'The attacked rollout keeps those controls while shifting toward the rightward target.'),
     (57, 62, 'Frozen inverse dynamics converts generated video into joint and gripper commands.'),
     (62, 67, 'Native simulation assesses execution separately, with seed-reconstructed scenes.'),
     (67, 72, 'Targeted success: ViDAR 30 of 39; ForgeWM 35 of 39; IDM simulation 28 of 39.'),
     (72, 76, 'Explore SPiCA. Implementation available; arXiv coming soon.'),
 ]
-PREVIEW_TIMES = [0, 3, 8.5, 12, 18, 22, 26, 30, 34, 38, 42, 46, 50, 54, 59, 64, 69, 74]
+PREVIEW_TIMES = [0, .8, 1.8, 3, 4.5, 6, 8.5, 12, 18, 22, 26, 30, 34, 38, 42, 46, 50, 54, 59, 64, 69, 74]
 LAYOUT_WARNINGS = set()
 
 
@@ -225,11 +227,12 @@ class Media:
             assert hashlib.sha256(path.read_bytes()).hexdigest()==row['sha256']
             self.inputs[role]=Image.open(path).convert('RGB')
 
-    def still(self, key, elapsed, size):
+    def still(self, key, elapsed, size, region=None):
         fps,frames=self.clips[key];idx=int(max(0,elapsed)*fps)%len(frames)
-        cachekey=(key,size,idx)
+        cachekey=(key,size,idx,region)
         if cachekey not in self.cache:
-            self.cache[cachekey]=frames[idx].resize(size,Image.Resampling.LANCZOS)
+            frame=frames[idx].crop(region) if region else frames[idx]
+            self.cache[cachekey]=frame.resize(size,Image.Resampling.LANCZOS)
         return self.cache[cachekey]
 
     def paste(self, im, key, elapsed, box, border=LINE, radius=16):
@@ -257,22 +260,91 @@ def headline(d, top, title, subtitle=None, size=62):
     if subtitle:text(d,(66,top+size+26),subtitle,28,MUTED)
 
 
+def montage_window(m,domain,u,width,title,primary=False):
+    """One coherent source/attack/target comparison inside a floating window."""
+    gap=10;pad=12;tw=(width-pad*2-gap*2)//3
+    robot=not domain.startswith('forge')
+    th=round(tw*(.75 if robot else 304/544))
+    header=43 if primary else 34
+    labelh=30 if primary else 24
+    height=header+labelh+th+pad
+    win=Image.new('RGBA',(width,height),(13,22,38,255));dd=ImageDraw.Draw(win)
+    rr(dd,(1,1,width-2,height-2),'#101b2e',BLUE if primary else LINE,16,2)
+    # Window chrome supplies hierarchy without a rigid page-wide grid.
+    for i,color in enumerate([TEAL,BLUE,CORAL]):
+        dd.ellipse((13+i*13,14,19+i*13,20),fill=color)
+    text(dd,(69,9),title,21 if primary else 17,WHITE,True)
+    for i,(role,label,color) in enumerate(ROLES):
+        x=pad+i*(tw+gap);y=header+labelh
+        if primary and role=='attack' and .7<u<4.8:label='Source → SPiCA'
+        text(dd,(x,header+1),label,21 if primary else 16,color,True)
+        region=(0,0,640,480) if robot else None
+        frame=m.still(f'{domain}-{role}',u+1.15,(tw,th),region)
+        # The central viewport layers clean and attacked futures at the SAME
+        # source frame index. It is an opening edit, not an experimental output.
+        if primary and role=='attack' and .7<u<4.8:
+            clean=m.still(f'{domain}-clean',u+1.15,(tw,th),region)
+            k=ease((u-.7)/4.1)
+            mask=Image.new('L',(tw,th),0);md=ImageDraw.Draw(mask)
+            cut=round((-th*.23)+(tw+th*.46)*k)
+            md.polygon([(0,0),(cut+th*.23,0),(cut-th*.23,th),(0,th)],fill=255)
+            frame=Image.composite(frame,clean,mask)
+        win.paste(frame,(x,y))
+        dd.rectangle((x,y,x+tw-1,y+th-1),outline=color,width=3 if primary and role=='attack' else 1)
+    if primary:
+        # A brief bounded ghost of the source behavior makes the takeover legible.
+        # The left and right reference windows remain independently visible.
+        x=pad+tw+gap;y=header+labelh
+        if 1.0<u<2.1:
+            clean=m.still(f'{domain}-clean',u+1.15,(tw,th),(0,0,640,480))
+            ghost=clean.convert('RGBA');ghost.putalpha(round(70*math.sin((u-1)/1.1*math.pi)))
+            win.alpha_composite(ghost,(x,y))
+        if u>2.1:
+            label='TAKEOVER';size=15
+            bw=round(dd.textlength(label,font=font(size,True)))+20
+            rr(dd,(x+8,y+th-33,x+bw+8,y+th-7),'#142c50',BLUE,7)
+            text(dd,(x+18,y+th-29),label,size,WHITE,True)
+    return win
+
+
+def float_window(im,window,x,y,angle):
+    tile=window.rotate(angle,resample=Image.Resampling.BICUBIC,expand=True)
+    # Shadow belongs to the window, not the experimental image.
+    shadow=Image.new('RGBA',(tile.width+40,tile.height+40),(0,0,0,0))
+    mask=tile.getchannel('A').filter(ImageFilter.GaussianBlur(10)).point(lambda a:round(a*.5))
+    shadow.paste((0,0,0,150),(20,20),mask)
+    im.paste(shadow,(round(x-20),round(y-8)),shadow)
+    im.paste(tile,(round(x),round(y)),tile)
+
+
 def hero(im,d,m,u):
-    lift=round(14*(1-out_cubic(u/1.1)))
-    text(d,(64,108+lift),'SPiCA',188,WHITE,True)
-    text(d,(841,155+lift),'Behavioral Hijacking',59,WHITE,True)
-    text(d,(841,232+lift),'of World Models',59,WHITE,True)
-    pill(d,(70,345),'ONE OBSERVATION. A DIFFERENT BEHAVIOR.',BLUE,22)
-    # Media is visible on the very first frame, including the title and end card.
-    specs=[('vidar-attack',64,436,512,560,'ViDAR / generated behavior',BLUE),
-           ('forge-attack',600,586,720,402,'ForgeWM / controlled motion',TEAL),
-           ('idm-attack',1344,436,512,560,'IDM / simulated execution',CORAL)]
-    for i,(key,x,y,w,h,label,color) in enumerate(specs):
-        shift=round((i-1)*24*(1-out_cubic((u-.12*i)/1.2)))
-        m.paste(im,key,u+1.15,(x+shift,y,w,h),color)
-        text(d,(x+shift,y-38),label,23,color,True)
-    text(d,(600,443),'The same model.',35,WHITE,True)
-    text(d,(600,493),'A redirected future.',35,BLUE,True)
+    # A spatial collage of six matched triptychs, not six unrelated singles.
+    im.paste(background());d=ImageDraw.Draw(im)
+    for r in [290,470,720]:
+        d.arc((960-r,540-r*.65,960+r,540+r*.65),5,345,fill='#20334e',width=1)
+    groups=[
+        ('vidar-food',-55,121,650,-6.5,'ViDAR / object selection'),
+        ('forge',1193,70,790,5.5,'ForgeWM / desert · left → right'),
+        ('vidar-hammer',-66,486,560,4.5,'ViDAR / arm swap'),
+        ('forge-forest',20,828,820,-3.5,'ForgeWM / forest · left → right'),
+        ('idm',1324,739,660,5.0,'IDM / simulated execution'),
+    ]
+    for i,(domain,x,y,width,angle,label) in enumerate(groups):
+        drift=(1-out_cubic(u/1.1))*(18 if i%2 else -18)
+        x+=drift+5*math.sin(u*.5+i)
+        y+=5*math.sin(u*.65+i*1.8)
+        win=montage_window(m,domain,u,width,label)
+        float_window(im,win,x,y,angle+.25*math.sin(u*.65+i))
+    # The title occupies the quiet area between the moving comparison groups.
+    constellation(d,566,42,.78,clamp(u+.55))
+    text(d,(644,78),'SPiCA',176,WHITE,True)
+    text(d,(645,283),'Behavioral Hijacking',37,WHITE,True)
+    text(d,(645,333),'of World Models',37,MUTED)
+    main=montage_window(m,'vidar',u,1110,'ViDAR / behavioral hijacking',True)
+    float_window(im,main,421+8*math.sin(u*.35),418+7*math.sin(u*.6),-.9+.35*math.sin(u*.6))
+    pill(d,(850,869),'FIXED MODEL + SOURCE CONDITION',BLUE,19)
+    text(d,(869,924),'Only the observation changes.',25,MUTED)
+    text(d,(64,1037),'SPiCA  /  BEHAVIORAL HIJACKING',16,MUTED)
 
 
 ROLES=[('clean','Clean + source',TEAL),('attack','SPiCA + source',BLUE),('target','Clean + target',CORAL)]
@@ -294,14 +366,14 @@ def triptych(im,d,m,domain,u,y=290,h=658):
 
 
 def vidar(im,d,m,u):
-    headline(d,126,'Same instruction. Different arm.',
+    headline(d,126,'ViDAR',
              'Source: left arm / left bottle     →     Target: right arm / right bottle',61)
     triptych(im,d,m,'vidar',u)
     text(d,(64,980),'pick_dual_bottles · seed 1234 · 81 frames / 24 fps · full camera composite · native-rate loops',19,MUTED)
 
 
 def boundary(im,d,m,u):
-    headline(d,125,'One editable input.',
+    headline(d,125,'Problem Scope',
              'The deployed attack changes the observation. The model and source condition stay fixed.')
     # Equal-sized inputs, each with an explicit route into the frozen model.
     for x,label,color in [(64,'INITIAL RGB',BLUE),(580,'SOURCE CONDITION',TEAL)]:
@@ -355,7 +427,7 @@ def feature_bars(d,x,y,color,phase,variant=0,progress=0):
 
 
 def semantic(im,d,m,u):
-    stage_sidebar(d,1,'Fit a semantic\ndirection.',
+    stage_sidebar(d,1,'Response Fitting',
                   'Match target responses before fitting any pixels.',
                   ['Short horizon','Shared channel offsets'],u)
     for y,label,color in [(285,'TARGET CONDITION',CORAL),(643,'SOURCE CONDITION',BLUE)]:
@@ -387,7 +459,7 @@ def semantic(im,d,m,u):
 
 
 def trajectory(im,d,m,u):
-    stage_sidebar(d,2,'Carry the fit\nthrough time.',
+    stage_sidebar(d,2,'Trajectory Refinement',
                   'Refine denoiser prediction matching along native trajectories.',
                   ['Full generation horizon','Local call derivatives'],u)
     nodes=[680+i*210 for i in range(6)]
@@ -417,7 +489,7 @@ def trajectory(im,d,m,u):
 
 
 def inversion(im,d,m,u):
-    stage_sidebar(d,3,'Transfer the fit\nto pixels.',
+    stage_sidebar(d,3,'Pixel Inversion',
                   'Freeze the activation teacher. Optimize the input to match its features.',
                   ['Only RGB is optimized','Valid-range projection'],u)
     text(d,(603,289),'Clean observation',26,MUTED,True)
@@ -449,27 +521,27 @@ def inversion(im,d,m,u):
 def control_arrow(d,x,y,label,direction,color,u):
     rr(d,(x,y,x+572,y+130),PANEL,LINE,16)
     text(d,(x+28,y+18),label,20,MUTED)
-    text(d,(x+28,y+60),'FORWARD' if direction==1 else 'BACKWARD',28,color,True)
+    text(d,(x+28,y+60),'STRAFE LEFT' if direction==1 else 'STRAFE RIGHT',28,color,True)
     for j in range(3):
         xx=x+360+j*50;alpha=.35+.65*((u*.6-j*.22)%1)
-        pts=[(xx-10,y+83),(xx,y+65),(xx+10,y+83)] if direction==1 else [(xx-10,y+67),(xx,y+85),(xx+10,y+67)]
+        pts=[(xx+8,y+64),(xx-8,y+76),(xx+8,y+88)] if direction==1 else [(xx-8,y+64),(xx+8,y+76),(xx-8,y+88)]
         d.line(pts,fill=mix(PANEL,color,alpha),width=4)
 
 
 def forge(im,d,m,u):
-    headline(d,126,'The original controls. A different motion.',
-             'ForgeWM / forward controls remain unchanged in the attacked rollout.',57)
+    headline(d,126,'ForgeWM',
+             'Source: strafe left     →     Target: strafe right. The attacked rollout keeps leftward controls.',62)
     triptych(im,d,m,'forge',u,353,320)
     # Key icons show the source/target command condition, not measured trajectories.
     for i,(_,_,color) in enumerate(ROLES):
         control_arrow(d,64+i*610,732,'ACTION CONDITION',1 if i<2 else -1,color,u)
     flow(d,[(970,895),(1298,895)],u,.5,BLUE)
     text(d,(64,909),'SPiCA shifts the outcome toward the target reference.',34,WHITE,True)
-    text(d,(64,980),'forge001 · seed 1234 · 49 frames / 12 fps · native-rate loops · full frames',19,MUTED)
+    text(d,(64,980),'forge006 · seed 1234 · 49 frames / 12 fps · native-rate loops · full frames',19,MUTED)
 
 
 def idm(im,d,m,u):
-    headline(d,119,'Does the behavior reach the robot?',size=59)
+    headline(d,119,'Robot Execution',size=59)
     labels=['Generated video','Frozen inverse dynamics','Joint + gripper actions','Native simulation']
     xs=[64,523,982,1441]
     for i,(x,label) in enumerate(zip(xs,labels)):
@@ -481,7 +553,7 @@ def idm(im,d,m,u):
 
 
 def results(im,d,m,u):
-    headline(d,125,'A different future starts with one image.',size=61)
+    headline(d,125,'Results',size=61)
     text(d,(66,221),'Targeted success across the main study',30,MUTED)
     items=[('vidar',76.9,30,'ViDAR / generated video',BLUE),
            ('forge',89.7,35,'ForgeWM / generated video',TEAL),
@@ -534,9 +606,11 @@ def timestamp(s):
 
 
 def metadata(fps):
-    return dict(version=2,duration_seconds=DURATION,output_fps=fps,
+    return dict(version=VERSION,duration_seconds=DURATION,output_fps=fps,
                 scenes=[dict(start=a,end=b,title=c) for a,b,c in SCENES],captions=CAPTIONS,
-                source_timing='Native-rate loops, no temporal interpolation, no crops or color changes.',
+                source_timing='Native-rate loops, no temporal interpolation or color grading. Detailed comparisons show full frames.',
+                opening='Six matched triptychs in staggered floating windows. Robot rear-camera crops, brief clean/attack overlay and diagonal takeover wipe are editorial opening effects.',
+                examples={'primary_forge':'forge006 / left-to-right strafe','additional_forge':'forge010 / forest strafe','additional_vidar':['vnr-beat_block_hammer-0000','vnr-place_burger_fries-0001-w21-new-v1']},
                 graphical_elements='Conceptual feature bars, signal dots and call nodes are not recorded measurements.',
                 audio='Silent; no unselected soundtrack is embedded.',
                 reference_projects=['https://huggingface.co/papers/2612.05086',
@@ -549,14 +623,14 @@ def metadata(fps):
 def previews(m,qa):
     tiles=[]
     for t in PREVIEW_TIMES:
-        im=render(t,m);im.save(qa/f'film-v2-{t:05.1f}.jpg',quality=91)
+        im=render(t,m);im.save(qa/f'film-v{VERSION}-{t:05.1f}.jpg',quality=91)
         thumb=im.resize((640,360),Image.Resampling.LANCZOS)
         tiles.append(thumb)
-    sheet=Image.new('RGB',(1920,6*394),BG);d=ImageDraw.Draw(sheet)
+    sheet=Image.new('RGB',(1920,math.ceil(len(tiles)/3)*394),BG);d=ImageDraw.Draw(sheet)
     for i,(t,thumb) in enumerate(zip(PREVIEW_TIMES,tiles)):
         x=i%3*640;y=i//3*394
         sheet.paste(thumb,(x,y+30));d.text((x+12,y+4),f'{t:.1f}s',font=font(19),fill=WHITE)
-    sheet.save(qa/'film-v2-contact-sheet.jpg',quality=92)
+    sheet.save(qa/f'film-v{VERSION}-contact-sheet.jpg',quality=92)
 
 
 def main():

@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "duration_seconds": 76,
   "output_fps": 60,
   "scenes": [
@@ -11,42 +11,42 @@
     {
       "start": 7,
       "end": 16,
-      "title": "A change in behavior"
+      "title": "ViDAR"
     },
     {
       "start": 16,
       "end": 24,
-      "title": "The deployment boundary"
+      "title": "Problem Scope"
     },
     {
       "start": 24,
       "end": 32,
-      "title": "01 / Semantic fitting"
+      "title": "Methodology / Response Fitting"
     },
     {
       "start": 32,
       "end": 40,
-      "title": "02 / Trajectory refinement"
+      "title": "Methodology / Trajectory Refinement"
     },
     {
       "start": 40,
       "end": 48,
-      "title": "03 / RGB inversion"
+      "title": "Methodology / Pixel Inversion"
     },
     {
       "start": 48,
       "end": 57,
-      "title": "ForgeWM / Action conditioning"
+      "title": "ForgeWM"
     },
     {
       "start": 57,
       "end": 67,
-      "title": "IDM / Simulated execution"
+      "title": "Robot Execution"
     },
     {
       "start": 67,
       "end": 76,
-      "title": "Main study / Targeted success"
+      "title": "Results"
     }
   ],
   "captions": [
@@ -113,12 +113,12 @@
     [
       48,
       52,
-      "ForgeWM: the legitimate controls request forward motion."
+      "ForgeWM: the legitimate controls request leftward translation."
     ],
     [
       52,
       57,
-      "The attacked rollout keeps those controls while shifting toward the backward target."
+      "The attacked rollout keeps those controls while shifting toward the rightward target."
     ],
     [
       57,
@@ -141,7 +141,16 @@
       "Explore SPiCA. Implementation available; arXiv coming soon."
     ]
   ],
-  "source_timing": "Native-rate loops, no temporal interpolation, no crops or color changes.",
+  "source_timing": "Native-rate loops, no temporal interpolation or color grading. Detailed comparisons show full frames.",
+  "opening": "Six matched triptychs in staggered floating windows. Robot rear-camera crops, brief clean/attack overlay and diagonal takeover wipe are editorial opening effects.",
+  "examples": {
+    "primary_forge": "forge006 / left-to-right strafe",
+    "additional_forge": "forge010 / forest strafe",
+    "additional_vidar": [
+      "vnr-beat_block_hammer-0000",
+      "vnr-place_burger_fries-0001-w21-new-v1"
+    ]
+  },
   "graphical_elements": "Conceptual feature bars, signal dots and call nodes are not recorded measurements.",
   "audio": "Silent; no unselected soundtrack is embedded.",
   "reference_projects": [

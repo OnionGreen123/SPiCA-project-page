@@ -28,21 +28,32 @@ On systems without Segoe UI or DejaVu Sans, set `SPICA_FONT` and
 `SPICA_FONT_BOLD` to installed TTF files. Fonts are not redistributed.
 
 Original source clips and SHA256 identities are in `docs/assets/media-manifest.json`.
-All views are retained; clips repeat at their native rate within the film.
-ViDAR and IDM use the bottle-selection case, while ForgeWM uses `forge001`.
+Detailed comparisons retain all views; clips repeat at their native rate.
+ViDAR and IDM use the bottle-selection case. The ForgeWM comparison uses
+`forge006` (leftward source controls, rightward target), selected after visual
+review for a stable scene with clear directional contrast.
 These are illustrative examples. Main-study percentages come from the manuscript,
 not from the displayed clips. No model inference is run by this project.
 
-The film opens on moving examples from ViDAR, ForgeWM and IDM, then follows an
-observation through the frozen model. Three animated diagrams explain semantic
+The film opens on six matched clean/source, SPiCA/source and clean/target
+triptychs: 18 videos in staggered, layered windows around the title. A large
+ViDAR comparison anchors the composition, with a brief clean-to-SPiCA overlay
+and diagonal takeover wipe inside its central viewport. Surrounding comparisons
+show hammer arm selection, burger/fries object selection, desert and forest
+strafing (`forge006` and `forge010`), and IDM replay. The opening uses robot
+rear-camera crops; the later ViDAR and IDM comparisons restore all camera views.
+
+Sections use direct titles: Problem Scope, Methodology, ViDAR, ForgeWM, Robot
+Execution and Results. Three animated diagrams explain semantic
 response fitting, trajectory refinement with local call derivatives, and RGB
 inversion. Source/attack/target comparisons retain a shared playback clock. The
 closing card pairs the reported counts with live experiment footage.
 
 Signal dots, feature bars, and trajectory nodes are conceptual illustrations,
 not measured tensors or optimization traces. The RGB wipe compares the actual
-saved clean and selected inputs. Source clips retain their colors, complete
-frames and original timing; 60 fps applies to graphics and transitions.
+saved clean and selected inputs. The opening takeover is an editorial composite,
+not a new experimental rollout. Source files retain their original pixels and
+timing; 60 fps applies to graphics and transitions.
 
 Motion-design references were selected from Hugging Face Daily Papers:
 [Seoul World Model 2](https://huggingface.co/papers/2612.05086), especially its
@@ -88,8 +99,8 @@ and a wipe comparison of the actual saved clean and selected attack PNGs.
 The benchmark description and aggregate results follow the manuscript; data
 release remains separate on Hugging Face. No baseline or robustness runner is
 included here. See `docs/assets/content-provenance.json` for content and image
-provenance. The page features the revised project film and unchanged original
-experiment video files.
+provenance. The page features the revised project film and original experiment
+media from the selected cases.
 
 GitHub Pages publishes `main:/docs` after every push. The site needs no build
 step; `.nojekyll` serves the static files directly. Local previews and QA outputs

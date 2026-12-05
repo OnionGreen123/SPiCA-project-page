@@ -37,10 +37,10 @@ Freeze the teacher and optimize an RGB image to match its features.
 Deploy only the selected image. Remove the teacher and internal offsets.
 
 00:00:48.000 --> 00:00:52.000
-ForgeWM: the legitimate controls request forward motion.
+ForgeWM: the legitimate controls request leftward translation.
 
 00:00:52.000 --> 00:00:57.000
-The attacked rollout keeps those controls while shifting toward the backward target.
+The attacked rollout keeps those controls while shifting toward the rightward target.
 
 00:00:57.000 --> 00:01:02.000
 Frozen inverse dynamics converts generated video into joint and gripper commands.
