@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "duration_seconds": 76,
   "output_fps": 60,
   "scenes": [
@@ -142,10 +142,9 @@
     ]
   ],
   "source_timing": "Native-rate loops, no temporal interpolation or color grading. Detailed comparisons show full frames.",
-  "opening": "Six matched triptychs in staggered floating windows. Robot rear-camera crops, brief clean/attack overlay and diagonal takeover wipe are editorial opening effects.",
+  "opening": "Centered title, subtitle and dominant ViDAR triptych; four smaller, non-overlapping supporting triptychs. Robot rear-camera crops, brief clean/attack overlay and diagonal takeover wipe are editorial opening effects.",
   "examples": {
     "primary_forge": "forge006 / left-to-right strafe",
-    "additional_forge": "forge010 / forest strafe",
     "additional_vidar": [
       "vnr-beat_block_hammer-0000",
       "vnr-place_burger_fries-0001-w21-new-v1"

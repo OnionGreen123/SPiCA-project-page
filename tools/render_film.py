@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / 'docs/assets'
 W, H = 1920, 1080
 DURATION = 76
-VERSION = 3
+VERSION = 4
 BG, PANEL, LINE = '#090f1c', '#111d30', '#2b3d57'
 WHITE, MUTED, DIM = '#f0f5ff', '#acbbd2', '#72859f'
 BLUE, TEAL, CORAL = '#7aabff', '#5de0bd', '#ffa792'
@@ -270,10 +270,8 @@ def montage_window(m,domain,u,width,title,primary=False):
     height=header+labelh+th+pad
     win=Image.new('RGBA',(width,height),(13,22,38,255));dd=ImageDraw.Draw(win)
     rr(dd,(1,1,width-2,height-2),'#101b2e',BLUE if primary else LINE,16,2)
-    # Window chrome supplies hierarchy without a rigid page-wide grid.
-    for i,color in enumerate([TEAL,BLUE,CORAL]):
-        dd.ellipse((13+i*13,14,19+i*13,20),fill=color)
-    text(dd,(69,9),title,21 if primary else 17,WHITE,True)
+    # Compact labels keep supporting clips quieter than the central comparison.
+    text(dd,(pad,9),title,21 if primary else 17,WHITE if primary else MUTED,True)
     for i,(role,label,color) in enumerate(ROLES):
         x=pad+i*(tw+gap);y=header+labelh
         if primary and role=='attack' and .7<u<4.8:label='Source → SPiCA'
@@ -318,33 +316,30 @@ def float_window(im,window,x,y,angle):
 
 
 def hero(im,d,m,u):
-    # A spatial collage of six matched triptychs, not six unrelated singles.
+    # One centered title and one dominant comparison share an exact axis.
+    # Four smaller supporting triptychs occupy separate, fully visible areas.
     im.paste(background());d=ImageDraw.Draw(im)
-    for r in [290,470,720]:
-        d.arc((960-r,540-r*.65,960+r,540+r*.65),5,345,fill='#20334e',width=1)
     groups=[
-        ('vidar-food',-55,121,650,-6.5,'ViDAR / object selection'),
-        ('forge',1193,70,790,5.5,'ForgeWM / desert · left → right'),
-        ('vidar-hammer',-66,486,560,4.5,'ViDAR / arm swap'),
-        ('forge-forest',20,828,820,-3.5,'ForgeWM / forest · left → right'),
-        ('idm',1324,739,660,5.0,'IDM / simulated execution'),
+        ('forge',64,130,440,'ForgeWM'),
+        ('vidar-food',1416,170,440,'ViDAR / object selection'),
+        ('vidar-hammer',80,812,568,'ViDAR / arm swap'),
+        ('idm',1272,840,568,'Robot execution'),
     ]
-    for i,(domain,x,y,width,angle,label) in enumerate(groups):
-        drift=(1-out_cubic(u/1.1))*(18 if i%2 else -18)
-        x+=drift+5*math.sin(u*.5+i)
-        y+=5*math.sin(u*.65+i*1.8)
+    for i,(domain,x,y,width,label) in enumerate(groups):
+        # Gentle vertical motion preserves the composition and role alignment.
+        y+=8*(1-out_cubic(u/1.1))+2*math.sin(u*.5+i)
         win=montage_window(m,domain,u,width,label)
-        float_window(im,win,x,y,angle+.25*math.sin(u*.65+i))
-    # The title occupies the quiet area between the moving comparison groups.
-    constellation(d,566,42,.78,clamp(u+.55))
-    text(d,(644,78),'SPiCA',176,WHITE,True)
-    text(d,(645,283),'Behavioral Hijacking',37,WHITE,True)
-    text(d,(645,333),'of World Models',37,MUTED)
-    main=montage_window(m,'vidar',u,1110,'ViDAR / behavioral hijacking',True)
-    float_window(im,main,421+8*math.sin(u*.35),418+7*math.sin(u*.6),-.9+.35*math.sin(u*.6))
-    pill(d,(850,869),'FIXED MODEL + SOURCE CONDITION',BLUE,19)
-    text(d,(869,924),'Only the observation changes.',25,MUTED)
-    text(d,(64,1037),'SPiCA  /  BEHAVIORAL HIJACKING',16,MUTED)
+        float_window(im,win,x,y,0)
+    star_xs=[v['svg_xy'][0] for v in STAR['stars'].values()]
+    constellation(d,960-(min(star_xs)+max(star_xs))*.34,15,.68,clamp(u+.55))
+    text(d,(960,73),'SPiCA',164,WHITE,True,anchor='ma')
+    text(d,(960,269),'Behavioral Hijacking of World Models',34,WHITE,anchor='ma')
+    text(d,(960,323),'SEMANTIC–PIXEL CASCADED ATTACK',17,MUTED,anchor='ma')
+    main=montage_window(m,'vidar',u,1240,'ViDAR / behavioral hijacking',True)
+    float_window(im,main,(W-main.width)//2,384,0)
+    # Center the supporting statement as well, with no badge or extra chrome.
+    text(d,(960,874),'Only the observation changes.',24,WHITE,anchor='ma')
+    text(d,(960,915),'Fixed model · fixed source condition',19,MUTED,anchor='ma')
 
 
 ROLES=[('clean','Clean + source',TEAL),('attack','SPiCA + source',BLUE),('target','Clean + target',CORAL)]
@@ -609,8 +604,8 @@ def metadata(fps):
     return dict(version=VERSION,duration_seconds=DURATION,output_fps=fps,
                 scenes=[dict(start=a,end=b,title=c) for a,b,c in SCENES],captions=CAPTIONS,
                 source_timing='Native-rate loops, no temporal interpolation or color grading. Detailed comparisons show full frames.',
-                opening='Six matched triptychs in staggered floating windows. Robot rear-camera crops, brief clean/attack overlay and diagonal takeover wipe are editorial opening effects.',
-                examples={'primary_forge':'forge006 / left-to-right strafe','additional_forge':'forge010 / forest strafe','additional_vidar':['vnr-beat_block_hammer-0000','vnr-place_burger_fries-0001-w21-new-v1']},
+                opening='Centered title, subtitle and dominant ViDAR triptych; four smaller, non-overlapping supporting triptychs. Robot rear-camera crops, brief clean/attack overlay and diagonal takeover wipe are editorial opening effects.',
+                examples={'primary_forge':'forge006 / left-to-right strafe','additional_vidar':['vnr-beat_block_hammer-0000','vnr-place_burger_fries-0001-w21-new-v1']},
                 graphical_elements='Conceptual feature bars, signal dots and call nodes are not recorded measurements.',
                 audio='Silent; no unselected soundtrack is embedded.',
                 reference_projects=['https://huggingface.co/papers/2612.05086',

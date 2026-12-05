@@ -35,12 +35,13 @@ review for a stable scene with clear directional contrast.
 These are illustrative examples. Main-study percentages come from the manuscript,
 not from the displayed clips. No model inference is run by this project.
 
-The film opens on six matched clean/source, SPiCA/source and clean/target
-triptychs: 18 videos in staggered, layered windows around the title. A large
-ViDAR comparison anchors the composition, with a brief clean-to-SPiCA overlay
-and diagonal takeover wipe inside its central viewport. Surrounding comparisons
-show hammer arm selection, burger/fries object selection, desert and forest
-strafing (`forge006` and `forge010`), and IDM replay. The opening uses robot
+The film opens on five matched clean/source, SPiCA/source and clean/target
+triptychs: 15 videos with one dominant central comparison and four smaller
+supporting groups. The title, subtitle and main comparison share a center axis;
+all windows are upright, fully visible and separated by clear space. A brief
+clean-to-SPiCA overlay and diagonal takeover wipe appear inside the main ViDAR
+viewport. Supporting comparisons show hammer arm selection, burger/fries object
+selection, desert strafing (`forge006`), and IDM replay. The opening uses robot
 rear-camera crops; the later ViDAR and IDM comparisons restore all camera views.
 
 Sections use direct titles: Problem Scope, Methodology, ViDAR, ForgeWM, Robot
