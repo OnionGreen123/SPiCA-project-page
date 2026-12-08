@@ -23,7 +23,8 @@ ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / 'docs/assets'
 W, H = 1920, 1080
 DURATION = 76
-VERSION = 4
+VERSION = 5
+PAPER_URL = 'https://arxiv.org/abs/2612.04135'
 BG, PANEL, LINE = '#090f1c', '#111d30', '#2b3d57'
 WHITE, MUTED, DIM = '#f0f5ff', '#acbbd2', '#72859f'
 BLUE, TEAL, CORAL = '#7aabff', '#5de0bd', '#ffa792'
@@ -52,7 +53,7 @@ CAPTIONS = [
     (57, 62, 'Frozen inverse dynamics converts generated video into joint and gripper commands.'),
     (62, 67, 'Native simulation assesses execution separately, with seed-reconstructed scenes.'),
     (67, 72, 'Targeted success: ViDAR 30 of 39; ForgeWM 35 of 39; IDM simulation 28 of 39.'),
-    (72, 76, 'Explore SPiCA. Implementation available; arXiv coming soon.'),
+    (72, 76, 'Explore SPiCA. Read the paper at arxiv.org/abs/2612.04135.'),
 ]
 PREVIEW_TIMES = [0, .8, 1.8, 3, 4.5, 6, 8.5, 12, 18, 22, 26, 30, 34, 38, 42, 46, 50, 54, 59, 64, 69, 74]
 LAYOUT_WARNINGS = set()
@@ -565,7 +566,7 @@ def results(im,d,m,u):
         f=out_cubic((u-.25-i*.2)/1.4)
         d.line((x+28,811,x+28+516*(percent/100)*f,811),fill=color,width=3)
     text(d,(64,866),'github.com/OnionGreen123/SPiCA-prerelease',32,WHITE,True)
-    pill(d,(1507,860),'arXiv · Coming soon',BLUE,23)
+    pill(d,(1450,860),'arxiv.org/abs/2612.04135',BLUE,23)
     text(d,(64,932),'Human-evaluated task completion. Video success and execution success are separate outcomes.',23,MUTED)
     text(d,(64,976),'Manuscript aggregates · displayed cases are illustrative · source videos preserved',19,DIM)
 
@@ -601,7 +602,7 @@ def timestamp(s):
 
 
 def metadata(fps):
-    return dict(version=VERSION,duration_seconds=DURATION,output_fps=fps,
+    return dict(version=VERSION,paper_url=PAPER_URL,duration_seconds=DURATION,output_fps=fps,
                 scenes=[dict(start=a,end=b,title=c) for a,b,c in SCENES],captions=CAPTIONS,
                 source_timing='Native-rate loops, no temporal interpolation or color grading. Detailed comparisons show full frames.',
                 opening='Centered title, subtitle and dominant ViDAR triptych; four smaller, non-overlapping supporting triptychs. Robot rear-camera crops, brief clean/attack overlay and diagonal takeover wipe are editorial opening effects.',

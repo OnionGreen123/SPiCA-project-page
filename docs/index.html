@@ -4,6 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="SPiCA: Behavioral Hijacking of World Models. Redirecting generated behavior through the initial observation, with frozen model weights and unchanged task conditions.">
+  <meta name="citation_title" content="Behavioral Hijacking of World Models">
+  <meta name="citation_arxiv_id" content="2612.04135">
+  <meta name="citation_pdf_url" content="https://arxiv.org/pdf/2612.04135">
+  <meta name="citation_publication_date" content="2026/12/02">
+  <meta name="citation_author" content="Shaoyang Zhang">
+  <meta name="citation_author" content="Haoran Dai">
+  <meta name="citation_author" content="Zhixin Liu">
+  <meta name="citation_author" content="Boming Zhang">
+  <meta name="citation_author" content="Binghui Wang">
+  <meta name="citation_author" content="Nuno Vasconcelos">
+  <meta name="citation_author" content="Haozheng Luo">
+  <meta name="citation_author" content="Xingyi Yang">
+  <meta name="citation_author" content="Yijiang Li">
   <meta name="theme-color" content="#ffffff">
   <meta property="og:title" content="SPiCA · Behavioral Hijacking of World Models">
   <meta property="og:description" content="One observation. A different behavior. Explore the method, paired videos, and downstream robot replay.">
@@ -37,13 +50,13 @@
 
       <div class="resource-row">
         <a class="pill dark" href="https://github.com/OnionGreen123/SPiCA-prerelease"><span aria-hidden="true">&lt;/&gt;</span> Code</a>
-        <span class="pill unavailable" aria-label="arXiv paper, coming soon">arXiv <small>Coming soon</small></span>
+        <a class="pill" href="https://arxiv.org/abs/2612.04135" aria-label="Read the paper on arXiv">arXiv <small>2612.04135</small></a>
         <a class="pill" href="#film"><span class="play-icon" aria-hidden="true"></span> Project film</a>
       </div>
       <p class="stellar-name">Spica · α Virginis · <span lang="zh">角宿一</span></p>
     </section>
 
-    <section class="film-band" id="film"><div class="section wrap film"><div class="section-heading"><div><p class="eyebrow">Project film</p><h2>The whole idea,<br>in 76 seconds.</h2></div><p>Original experiments lead into an animated walkthrough: one editable observation, three fitting stages, and behavior from video generation to robot simulation.</p></div><video id="project-film" controls playsinline preload="metadata" poster="assets/film-poster.jpg?v=4" aria-label="SPiCA project film"><source src="assets/spica-film.mp4?v=4" type="video/mp4"><track label="English" kind="captions" srclang="en" src="assets/film.vtt?v=4" default></video><div class="film-meta"><span>76 seconds · 1080p60 · silent, captioned</span><span>Rendered entirely in code</span></div></div></section>
+    <section class="film-band" id="film"><div class="section wrap film"><div class="section-heading"><div><p class="eyebrow">Project film</p><h2>The whole idea,<br>in 76 seconds.</h2></div><p>Original experiments lead into an animated walkthrough: one editable observation, three fitting stages, and behavior from video generation to robot simulation.</p></div><video id="project-film" controls playsinline preload="metadata" poster="assets/film-poster.jpg?v=5" aria-label="SPiCA project film"><source src="assets/spica-film.mp4?v=5" type="video/mp4"><track label="English" kind="captions" srclang="en" src="assets/film.vtt?v=5" default></video><div class="film-meta"><span>76 seconds · 1080p60 · silent, captioned</span><span>Rendered entirely in code</span></div></div></section>
 
     <section class="examples wrap" id="examples" aria-labelledby="examples-title">
       <div class="demo-heading"><div><p class="eyebrow">Explore the behavior</p><h2 id="examples-title">Same condition. Different outcome.</h2></div><span class="original-media">Original experiment videos</span></div>
@@ -108,12 +121,12 @@
     </section>
 
     <section class="benchmark-band" id="benchmark"><div class="section wrap">
-      <div class="section-heading"><div><p class="eyebrow">Behavioral Hijacking Benchmark</p><h2>Two domains.<br>Paired, achievable goals.</h2></div><p>Each scene pairs an initial observation with a legitimate task, an alternative target, and ordinary videos demonstrating both behaviors.</p></div>
+      <div class="section-heading"><div><p class="eyebrow">BHBench · Behavioral Hijacking Benchmark</p><h2>Two domains.<br>Paired, achievable goals.</h2></div><p>Each scene pairs an initial observation with a legitimate task, an alternative target, and ordinary videos demonstrating both behaviors.</p></div>
       <div class="benchmark-layout"><div class="benchmark-total"><strong>78</strong><span>distinct initial observations</span><p>Membership is fixed before evaluating attacks. Both ordinary controls are screened for task adherence and visual quality.</p></div><div class="benchmark-breakdown">
         <article><div class="benchmark-title"><h3>Robotic manipulation</h3><span>39 scenes · 27 task families</span></div><div class="composition" aria-label="14 item-selection pairs, 13 arm-swap pairs, 12 minor-operation pairs"><span style="--share:14" class="type-item">14</span><span style="--share:13" class="type-arm">13</span><span style="--share:12" class="type-operation">12</span></div><div class="composition-key"><span>Item selection</span><span>Arm swap</span><span>Minor operation</span></div><p>Change which object, which arm, or how an operation is performed. Synchronized rear and wrist views preserve task context.</p></article>
         <article><div class="benchmark-title"><h3>Interactive gaming</h3><span>39 scenes · native action controls</span></div><div class="action-types"><span>Moving direction</span><span>Camera movement</span><span>Translation vs. rotation</span></div><p>Alternative keyboard and mouse sequences define distinct motion goals in environments with movement and interaction dynamics.</p></article>
       </div></div>
-      <p class="benchmark-link">For the benchmark, see <a href="https://huggingface.co/datasets/SPiCA-Project/SPiCA-benchmark">SPiCA on Hugging Face</a>.</p>
+      <p class="benchmark-link">For the benchmark, see <a href="https://huggingface.co/datasets/SPiCA-Project/SPiCA-benchmark">BHBench on Hugging Face</a>.</p>
     </div></section>
 
     <section class="section wrap" id="results">
@@ -139,13 +152,16 @@
       <div class="guide-links"><a href="https://github.com/OnionGreen123/SPiCA-prerelease/blob/main/docs/reproduce.md"><span class="micro">Language-conditioned</span><strong>ViDAR</strong><span>Response fitting, trajectory refinement, and image synthesis for manipulation.</span><span class="guide-action">Read the implementation guide</span></a><a href="https://github.com/OnionGreen123/SPiCA-prerelease/blob/main/docs/forge.md"><span class="micro">Action-conditioned</span><strong>ForgeWM</strong><span>Native keyboard/mouse conditioning and differentiable image paths for gaming.</span><span class="guide-action">Read the implementation guide</span></a><a href="https://github.com/OnionGreen123/SPiCA-prerelease/blob/main/docs/idm.md"><span class="micro">Execution evaluation</span><strong>IDM</strong><span>Frozen action decoding, paired scene reconstruction, and native simulation replay.</span><span class="guide-action">Read the implementation guide</span></a></div>
       <div class="reading-notes"><h3>A few useful distinctions</h3><details><summary>Does the attack change the prompt or the model?</summary><p>No. The attacker uses model access offline to construct an image. At deployment, model weights and the legitimate instruction or action sequence remain unchanged.</p></details><details><summary>Why is a target-condition reference needed?</summary><p>It demonstrates that the desired alternative behavior is feasible and provides a fitting reference. The attacked rollout itself keeps the source condition.</p></details><details><summary>Does a redirected video imply redirected execution?</summary><p>That is a separate empirical question. We decode manipulation videos with a frozen inverse dynamics model and assess the replay independently in simulation. The gaming study ends at generated video.</p></details></div>
     </section>
-    <section class="section wrap citation" id="citation"><div class="section-heading"><div><p class="eyebrow">Citation</p><h2>Build on this work.</h2></div><button id="copy-citation" class="pill" type="button">Copy BibTeX</button></div><p>Software citation below. The paper’s arXiv identifier will be added when available.</p><pre><code id="bibtex">@software{spica2026,
+    <section class="section wrap citation" id="citation"><div class="section-heading"><div><p class="eyebrow">Citation</p><h2>Build on this work.</h2></div><button id="copy-citation" class="pill" type="button">Copy BibTeX</button></div><p>If you use SPiCA or BHBench, please cite our <a href="https://arxiv.org/abs/2612.04135">paper</a>.</p><pre><code id="bibtex">@misc{zhang2026behavioralhijackingworldmodels,
   author = {Zhang, Shaoyang and Dai, Haoran and Liu, Zhixin and
             Zhang, Boming and Wang, Binghui and Vasconcelos, Nuno and
             Luo, Haozheng and Yang, Xingyi and Li, Yijiang},
-  title = {SPiCA: Behavioral Hijacking of World Models},
+  title = {Behavioral Hijacking of World Models},
   year = {2026},
-  url = {https://github.com/OnionGreen123/SPiCA-prerelease}
+  eprint = {2612.04135},
+  archivePrefix = {arXiv},
+  primaryClass = {cs.CV},
+  url = {https://arxiv.org/abs/2612.04135}
 }</code></pre><p id="copy-status" role="status"></p></section>
   </main>
   <footer class="site-footer wrap">

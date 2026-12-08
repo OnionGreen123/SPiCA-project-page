@@ -1,5 +1,6 @@
 {
-  "version": 4,
+  "version": 5,
+  "paper_url": "https://arxiv.org/abs/2612.04135",
   "duration_seconds": 76,
   "output_fps": 60,
   "scenes": [
@@ -138,7 +139,7 @@
     [
       72,
       76,
-      "Explore SPiCA. Implementation available; arXiv coming soon."
+      "Explore SPiCA. Read the paper at arxiv.org/abs/2612.04135."
     ]
   ],
   "source_timing": "Native-rate loops, no temporal interpolation or color grading. Detailed comparisons show full frames.",

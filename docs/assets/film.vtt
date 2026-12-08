@@ -52,4 +52,4 @@ Native simulation assesses execution separately, with seed-reconstructed scenes.
 Targeted success: ViDAR 30 of 39; ForgeWM 35 of 39; IDM simulation 28 of 39.
 
 00:01:12.000 --> 00:01:16.000
-Explore SPiCA. Implementation available; arXiv coming soon.
+Explore SPiCA. Read the paper at arxiv.org/abs/2612.04135.

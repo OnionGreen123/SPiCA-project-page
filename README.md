@@ -1,6 +1,7 @@
 # SPiCA project page
 
 [Visit the project website](https://oniongreen123.github.io/SPiCA-project-page/)
+· [Read the paper](https://arxiv.org/abs/2612.04135)
 
 Buildless research project page and deterministic, code-rendered 76-second film.
 The method implementation lives in the separate [SPiCA repository](https://github.com/OnionGreen123/SPiCA-prerelease).
@@ -75,7 +76,8 @@ from this project. The film remains silent and captioned.
 - Affiliations: transparent institutional logos across the page footer, with UC San
   Diego second. Sources and file hashes: `docs/assets/affiliations/sources.json`.
 - Film: `tools/render_film.py`; all scenes and captions are defined in code.
-- arXiv: replace the explicit “Coming soon” placeholder when a real URL exists.
+- Paper: [Behavioral Hijacking of World Models](https://arxiv.org/abs/2612.04135),
+  arXiv:2612.04135. The website citation and film closing card link to this paper.
 - Source provenance and media timing: `docs/assets/media-manifest.json`.
 - Identity: `docs/assets/spica-mark.svg` is an original, compact sky chart of
   Spica (Alpha Virginis / 角宿一), Theta Virginis, Heze, Porrima, Minelauva,
