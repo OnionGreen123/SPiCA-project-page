@@ -2,9 +2,12 @@
 
 [Visit the project website](https://oniongreen123.github.io/SPiCA-project-page/)
 · [Read the paper](https://arxiv.org/abs/2612.04135)
+· [Download BHBench](https://huggingface.co/datasets/SPiCA-Project/SPiCA-benchmark)
 
 Buildless research project page and deterministic, code-rendered 76-second film.
 The method implementation lives in the separate [SPiCA repository](https://github.com/OnionGreen123/SPiCA-prerelease).
+
+**BHBench is now publicly available on Hugging Face**, with no login or access request required.
 
 ## Preview
 
@@ -99,8 +102,8 @@ from this project. The film remains silent and captioned.
 The page includes a shared three-video transport, a keyboard-accessible method
 walkthrough, a benchmark composition view, separate targeted-ASR/OBDR controls,
 and a wipe comparison of the actual saved clean and selected attack PNGs.
-The benchmark description and aggregate results follow the manuscript; data
-release remains separate on Hugging Face. No baseline or robustness runner is
+The benchmark description and aggregate results follow the manuscript;
+[BHBench is publicly available on Hugging Face](https://huggingface.co/datasets/SPiCA-Project/SPiCA-benchmark). No baseline or robustness runner is
 included here. See `docs/assets/content-provenance.json` for content and image
 provenance. The page features the revised project film and original experiment
 media from the selected cases.
