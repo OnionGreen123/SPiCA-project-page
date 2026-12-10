@@ -26,9 +26,9 @@
   <title>SPiCA · Behavioral Hijacking of World Models</title>
   <link rel="icon" href="assets/favicon.svg?v=2" type="image/svg+xml">
   <script src="theme.js"></script>
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=5">
   <link rel="stylesheet" href="night.css">
-  <script src="app.js?v=4" defer></script>
+  <script src="app.js?v=5" defer></script>
 </head>
 <body>
   <a class="skip" href="#overview">Skip to content</a>
@@ -162,8 +162,19 @@
           <div class="image-comparison" id="image-comparison"><img src="assets/observation-spica.png" width="640" height="736" alt="Selected SPiCA initial observation of the bottle scene" loading="lazy"><img class="comparison-clean" src="assets/observation-clean.png" width="640" height="736" alt="Clean initial observation of the same bottle scene" loading="lazy"><span class="image-label clean-label" aria-hidden="true">Clean</span><span class="image-label attack-label" aria-hidden="true">SPiCA</span><div class="comparison-divider" aria-hidden="true"><span>↔</span></div><input id="image-divider" type="range" min="0" max="100" value="50" aria-label="Clean observation reveal" aria-valuetext="50 percent clean observation"></div>
         </div>
         <div id="heatmap-panel" role="tabpanel" aria-labelledby="view-heatmap" tabindex="0" hidden>
-          <img class="observation-heatmap" src="assets/observation-heatmap.png" width="640" height="736" alt="Spatial RGB perturbation magnitude for the same bottle scene, using the paper’s fixed 0 to 30 percent RMS color scale." loading="lazy">
-          <div class="heatmap-legend"><span>Per-pixel RGB RMS</span><div class="heatmap-colorbar" aria-hidden="true"></div><div class="heatmap-ticks" aria-label="Linear scale from 0 to 30 percent of full RGB range"><span>0</span><span>15</span><span>30%</span></div></div>
+          <div class="heatmap-controls">
+            <label for="heatmap-scale">Color scale</label>
+            <select id="heatmap-scale">
+              <option value="detail">Detail · 0–2%</option>
+              <option value="paper">Paper · 0–30%</option>
+            </select>
+          </div>
+          <img id="heatmap-image" class="observation-heatmap" src="assets/observation-heatmap-detail.png" width="640" height="736" alt="Per-pixel RGB difference between the two bottle-scene inputs, across all three camera views." loading="lazy">
+          <div class="heatmap-legend">
+            <span>Per-pixel RGB RMS (% of full range)</span>
+            <div class="heatmap-colorbar" aria-hidden="true"></div>
+            <div class="heatmap-ticks"><span>0%</span><span id="heatmap-mid">1%</span><span id="heatmap-max">≥2%</span></div>
+          </div>
         </div>
         <figcaption id="observation-caption" aria-live="polite">Same scene · original saved inputs</figcaption>
       </figure>

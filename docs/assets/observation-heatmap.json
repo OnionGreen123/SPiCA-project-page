@@ -55,5 +55,16 @@
   "output": {
     "file": "observation-heatmap.png",
     "sha256": "73e503622ae860f9d27a3b471c3fa3797e67e2a804177622cd32c63d6bfd8ef1"
+  },
+  "detail_view": {
+    "linear_range_percent": [
+      0,
+      2.0
+    ],
+    "pixels_above_scale": 230,
+    "output": {
+      "file": "observation-heatmap-detail.png",
+      "sha256": "61a73083fe506709a26e54b87209a2aa2b709f5f253a15050f0293199a37f7ad"
+    }
   }
 }

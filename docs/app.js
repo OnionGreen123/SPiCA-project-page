@@ -158,12 +158,20 @@ $('image-divider').addEventListener('input', event => {
   $('image-comparison').style.setProperty('--position', event.target.value + '%');
   event.target.setAttribute('aria-valuetext', `${event.target.value} percent clean observation`);
 });
+const heatmapScale = $('heatmap-scale');
+function updateHeatmapScale() {
+  const detail = heatmapScale.value === 'detail';
+  $('heatmap-image').src = detail ? 'assets/observation-heatmap-detail.png' : 'assets/observation-heatmap.png';
+  $('heatmap-mid').textContent = detail ? '1%' : '15%';
+  $('heatmap-max').textContent = detail ? '≥2%' : '30%';
+}
+heatmapScale.addEventListener('change', updateHeatmapScale);
 wireTabs('[data-observation]', button => {
   const heatmap = button.dataset.observation === 'heatmap';
   $('comparison-panel').hidden = heatmap;
   $('heatmap-panel').hidden = !heatmap;
   $('observation-caption').textContent = heatmap
-    ? 'Same scene · fixed 0–30% scale, as in the paper'
+    ? 'Bottle scene · whole-image RGB RMS 0.416%'
     : 'Same scene · original saved inputs';
   updateReadingProgress();
 });

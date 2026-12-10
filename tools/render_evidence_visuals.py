@@ -1,7 +1,7 @@
 """Render website figures from the recorded counts and original saved PNGs.
 
-Run with Python, NumPy and Pillow. Heatmap units and palette match the paper's
-input-perturbation figures: per-pixel RGB RMS, on a fixed linear 0–30% scale.
+Run with Python, NumPy and Pillow. Both scales use the paper's RGB RMS metric
+and palette. The narrower scale reveals structure within the bottle example.
 """
 from pathlib import Path
 import hashlib
@@ -15,10 +15,17 @@ ASSETS = Path(__file__).resolve().parents[1] / "docs" / "assets"
 PALETTE = np.array([[0, 0, 4], [81, 18, 124], [183, 55, 121],
                     [251, 136, 97], [252, 253, 191]], dtype=float)
 VMAX = 30.0
+DETAIL_MAX = 2.0
 
 
 def sha256(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def save_heatmap(heat, limit, path):
+    stops = np.linspace(0, limit, len(PALETTE))
+    colors = np.stack([np.interp(heat, stops, channel) for channel in PALETTE.T], axis=-1)
+    Image.fromarray(colors.round().astype(np.uint8)).save(path)
 
 
 def main():
@@ -35,10 +42,10 @@ def main():
     delta = (images[1] - images[0]) / 255.0
     heat = 100 * np.sqrt(np.mean(delta ** 2, axis=2))
     # No per-image contrast normalization, smoothing, resizing or alignment.
-    colors = np.stack([np.interp(heat / VMAX, np.linspace(0, 1, len(PALETTE)),
-                                PALETTE[:, c]) for c in range(3)], axis=-1)
     heatmap_path = ASSETS / "observation-heatmap.png"
-    Image.fromarray(colors.round().astype(np.uint8)).save(heatmap_path)
+    detail_path = ASSETS / "observation-heatmap-detail.png"
+    save_heatmap(heat, VMAX, heatmap_path)
+    save_heatmap(heat, DETAIL_MAX, detail_path)
     heatmap = {
         "case_id": inputs["case_id"],
         "inputs": {role: inputs[role] for role in ("clean", "spica")},
@@ -52,6 +59,11 @@ def main():
         "pixels_above_scale": int(np.count_nonzero(heat > VMAX)),
         "width": images[0].shape[1], "height": images[0].shape[0],
         "output": {"file": heatmap_path.name, "sha256": sha256(heatmap_path)},
+        "detail_view": {
+            "linear_range_percent": [0, DETAIL_MAX],
+            "pixels_above_scale": int(np.count_nonzero(heat > DETAIL_MAX)),
+            "output": {"file": detail_path.name, "sha256": sha256(detail_path)},
+        },
     }
     (ASSETS / "observation-heatmap.json").write_text(
         json.dumps(heatmap, indent=2) + "\n", encoding="utf-8")
