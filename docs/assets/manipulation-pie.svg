@@ -2,9 +2,9 @@
 <title id="title">Robotic manipulation categories</title>
 <desc id="desc">14 item selection, 13 arm swap, 12 minor operation; 39 scenes total.</desc>
 <path d="M120 120 L120.000000 8.000000 A112 112 0 0 1 206.755756 190.833882 Z" fill="#2459ce"><title>Item selection: 14 (35.9%)</title></path>
-<text x="182.338" y="90.420" dy=".35em" text-anchor="middle" fill="white" font-family="Arial,sans-serif" font-size="24" font-weight="600">14</text>
+<text x="177.821" y="92.564" dy=".35em" text-anchor="middle" fill="white" font-family="Arial,sans-serif" font-size="21" font-weight="700">35.9%</text>
 <path d="M120 120 L206.755756 190.833882 A112 112 0 0 1 15.278181 159.715747 Z" fill="#527fcc"><title>Arm swap: 13 (33.3%)</title></path>
-<text x="108.932" y="188.106" dy=".35em" text-anchor="middle" fill="white" font-family="Arial,sans-serif" font-size="24" font-weight="600">13</text>
+<text x="109.734" y="183.171" dy=".35em" text-anchor="middle" fill="white" font-family="Arial,sans-serif" font-size="21" font-weight="700">33.3%</text>
 <path d="M120 120 L15.278181 159.715747 A112 112 0 0 1 120.000000 8.000000 Z" fill="#5e728f"><title>Minor operation: 12 (30.8%)</title></path>
-<text x="63.214" y="80.804" dy=".35em" text-anchor="middle" fill="white" font-family="Arial,sans-serif" font-size="24" font-weight="600">12</text>
+<text x="67.329" y="83.644" dy=".35em" text-anchor="middle" fill="white" font-family="Arial,sans-serif" font-size="21" font-weight="700">30.8%</text>
 </svg>

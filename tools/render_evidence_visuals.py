@@ -82,13 +82,14 @@ def main():
     start = -math.pi / 2
     for key, label, color in categories:
         count = cohort[key]
+        percent = f"{100 * count / total:.1f}%"
         end = start + 2 * math.pi * count / total
         x1, y1 = 120 + 112 * math.cos(start), 120 + 112 * math.sin(start)
         x2, y2 = 120 + 112 * math.cos(end), 120 + 112 * math.sin(end)
         mid = (start + end) / 2
-        tx, ty = 120 + 69 * math.cos(mid), 120 + 69 * math.sin(mid)
-        pieces.append(f'<path d="M120 120 L{x1:.6f} {y1:.6f} A112 112 0 {int(end-start > math.pi)} 1 {x2:.6f} {y2:.6f} Z" fill="{color}"><title>{label}: {count} ({100*count/total:.1f}%)</title></path>')
-        pieces.append(f'<text x="{tx:.3f}" y="{ty:.3f}" dy=".35em" text-anchor="middle" fill="white" font-family="Arial,sans-serif" font-size="24" font-weight="600">{count}</text>')
+        tx, ty = 120 + 64 * math.cos(mid), 120 + 64 * math.sin(mid)
+        pieces.append(f'<path d="M120 120 L{x1:.6f} {y1:.6f} A112 112 0 {int(end-start > math.pi)} 1 {x2:.6f} {y2:.6f} Z" fill="{color}"><title>{label}: {count} ({percent})</title></path>')
+        pieces.append(f'<text x="{tx:.3f}" y="{ty:.3f}" dy=".35em" text-anchor="middle" fill="white" font-family="Arial,sans-serif" font-size="21" font-weight="700">{percent}</text>')
         start = end
     pieces.append('</svg>')
     (ASSETS / "manipulation-pie.svg").write_text("\n".join(pieces) + "\n", encoding="utf-8")

@@ -47,8 +47,9 @@
 .pie-legend{list-style:none;margin:0;padding:0}
 .pie-legend li{display:grid;grid-template-columns:10px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px}
 .pie-legend li:last-child{border:0}
-.pie-legend small{display:block;color:var(--sub);font-size:12px;margin-top:2px;font-variant-numeric:tabular-nums}
-.pie-legend strong{font-size:23px;font-weight:500;font-variant-numeric:tabular-nums}
+.pie-value{display:grid;gap:2px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pie-legend small{color:var(--sub);font-size:12px;font-weight:400}
+.pie-legend strong{font-size:23px;font-weight:700}
 .pie-swatch{width:10px;height:10px;border-radius:3px}
 .pie-swatch.type-item{background:#2459ce}.pie-swatch.type-arm{background:#527fcc}.pie-swatch.type-operation{background:#5e728f}
 
