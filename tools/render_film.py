@@ -714,7 +714,7 @@ def main():
     media=Media();previews(media,qa)
     if LAYOUT_WARNINGS:raise RuntimeError(f'Text outside canvas: {sorted(LAYOUT_WARNINGS)}')
     if args.previews_only:return
-    out=args.output or ASSETS/'spica-film.mp4';out=out.resolve();out.parent.mkdir(parents=True,exist_ok=True)
+    out=args.output or qa/'spica-film-visual-master.mp4';out=out.resolve();out.parent.mkdir(parents=True,exist_ok=True)
     tmp=out.with_name(out.stem+'.partial.mp4');oh=args.width*9//16
     cmd=[imageio_ffmpeg.get_ffmpeg_exe(),'-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgb24',
          '-s',f'{args.width}x{oh}','-r',str(args.fps),'-i','-','-an','-c:v','libx264','-preset','fast',
@@ -744,9 +744,9 @@ def main():
                 bytes=out.stat().st_size,decode='PASS',source_hashes='PASS',text_bounds='PASS')
     (qa/'film-verification.json').write_text(json.dumps(meta,indent=2)+'\n',encoding='utf-8')
     if not args.output:
-        render(3,media).save(ASSETS/'film-poster.jpg',quality=94)
-        (ASSETS/'film.vtt').write_text('WEBVTT\n\n'+'\n\n'.join(f'{timestamp(a)} --> {timestamp(b)}\n{v}' for a,b,v in CAPTIONS)+'\n',encoding='utf-8')
-        (ROOT/'storyboard.json').write_text(json.dumps(metadata(args.fps),indent=2)+'\n',encoding='utf-8')
+        render(3,media).save(qa/'film-poster.jpg',quality=94)
+        (qa/'film.vtt').write_text('WEBVTT\n\n'+'\n\n'.join(f'{timestamp(a)} --> {timestamp(b)}\n{v}' for a,b,v in CAPTIONS)+'\n',encoding='utf-8')
+        (qa/'storyboard.json').write_text(json.dumps(metadata(args.fps),indent=2)+'\n',encoding='utf-8')
     print(json.dumps(meta),flush=True)
 
 

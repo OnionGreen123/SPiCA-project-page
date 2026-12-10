@@ -15,7 +15,11 @@ The method implementation lives in the separate [SPiCA repository](https://githu
 python -m http.server 8778 --directory docs --bind 127.0.0.1
 ```
 
-## Render the film
+## Project film
+
+The [published film](https://oniongreen123.github.io/SPiCA-project-page/#film)
+includes stereo music and English captions. The website serves the selected
+90-second, 1280×720, 30 fps cut. To render the visual master locally:
 
 ```bash
 python -m pip install -r requirements-video.txt
@@ -24,7 +28,7 @@ python tools/render_film.py
 
 The renderer uses Pillow for typography and time-indexed motion graphics, OpenCV
 for source-frame decoding, and FFmpeg for H.264 output. It creates a 1920×1080,
-60 fps, 90-second MP4, a poster, WebVTT captions, and `storyboard.json`.
+60 fps, 90-second silent MP4, a poster, WebVTT captions, and `storyboard.json` in `qa/`.
 For a smaller render use `--width 1280`; for scene checks use `--previews-only`.
 Use `--output qa/review.mp4` to render a review copy without replacing published
 media. Previews and contact sheets are written to the ignored `qa/` directory.
@@ -72,7 +76,7 @@ Motion-design references were selected from Hugging Face Daily Papers:
 and [ABot-World-0.5](https://huggingface.co/papers/2612.05986), especially its
 [footage-led launch film](https://amap-cvlab.github.io/ABot-World/).
 These informed presentation only; the renderer and all published footage are
-from this project. The film remains silent and captioned.
+from this project.
 
 ## Editing
 
@@ -104,7 +108,7 @@ from this project. The film remains silent and captioned.
   `docs/assets/star-chart.json`.
 - Easter egg: the small footer star opens a keyboard-accessible music card for
   [SPiCa by tokuP feat. Hatsune Miku](https://karent.jp/album/57).
-  It links to the official release/audio; no song audio, lyrics, or artwork is bundled.
+  The card links to the official release.
 - Design references: [ACT3D](https://github.com/large-spatial-model/ACT3D),
   [Nerfies](https://nerfies.github.io/),
   [Diffusion Policy](https://diffusion-policy.cs.columbia.edu/), and
