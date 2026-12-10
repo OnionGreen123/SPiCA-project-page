@@ -22,9 +22,23 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / 'docs/assets'
 W, H = 1920, 1080
-DURATION = 76
-VERSION = 5
+DURATION = 90
+VERSION = 6
 PAPER_URL = 'https://arxiv.org/abs/2612.04135'
+AUTHORS = [
+    'Shaoyang Zhang', 'Haoran Dai', 'Zhixin Liu',
+    'Boming Zhang', 'Binghui Wang', 'Nuno Vasconcelos',
+    'Haozheng Luo', 'Xingyi Yang', 'Yijiang Li',
+]
+RESOURCES = [
+    ('arXiv', PAPER_URL, ['arxiv.org/abs/2612.04135']),
+    ('Code', 'https://github.com/OnionGreen123/SPiCA-prerelease',
+     ['github.com/OnionGreen123/', 'SPiCA-prerelease']),
+    ('Hugging Face / BHBench', 'https://huggingface.co/datasets/SPiCA-Project/SPiCA-benchmark',
+     ['huggingface.co/datasets/', 'SPiCA-Project/SPiCA-benchmark']),
+    ('Project website', 'https://oniongreen123.github.io/SPiCA-project-page/',
+     ['oniongreen123.github.io/', 'SPiCA-project-page/']),
+]
 BG, PANEL, LINE = '#090f1c', '#111d30', '#2b3d57'
 WHITE, MUTED, DIM = '#f0f5ff', '#acbbd2', '#72859f'
 BLUE, TEAL, CORAL = '#7aabff', '#5de0bd', '#ffa792'
@@ -34,6 +48,7 @@ SCENES = [
     (32, 40, 'Methodology / Trajectory Refinement'), (40, 48, 'Methodology / Pixel Inversion'),
     (48, 57, 'ForgeWM'), (57, 67, 'Robot Execution'),
     (67, 76, 'Results'),
+    (76, 90, 'Acknowledgments'),
 ]
 CAPTIONS = [
     (0, 4, 'SPiCA: Behavioral Hijacking of World Models.'),
@@ -54,8 +69,11 @@ CAPTIONS = [
     (62, 67, 'Native simulation assesses execution separately, with seed-reconstructed scenes.'),
     (67, 72, 'Targeted success: ViDAR 30 of 39; ForgeWM 35 of 39; IDM simulation 28 of 39.'),
     (72, 76, 'Explore SPiCA. Read the paper at arxiv.org/abs/2612.04135.'),
+    (76, 81, 'Thank you from the SPiCA authors.'),
+    (81, 86, 'Explore the paper, code, BHBench on Hugging Face, and project website.'),
+    (86, 90, 'Questions, discussion, and citations are welcome.'),
 ]
-PREVIEW_TIMES = [0, .8, 1.8, 3, 4.5, 6, 8.5, 12, 18, 22, 26, 30, 34, 38, 42, 46, 50, 54, 59, 64, 69, 74]
+PREVIEW_TIMES = [0, .8, 1.8, 3, 4.5, 6, 8.5, 12, 18, 22, 26, 30, 34, 38, 42, 46, 50, 54, 59, 64, 69, 74, 76.2, 77, 82, 89.9]
 LAYOUT_WARNINGS = set()
 
 
@@ -571,7 +589,58 @@ def results(im,d,m,u):
     text(d,(64,976),'Manuscript aggregates · displayed cases are illustrative · source videos preserved',19,DIM)
 
 
-DRAW=[hero,vidar,boundary,semantic,trajectory,inversion,forge,idm,results]
+@lru_cache(maxsize=1)
+def affiliation_logos():
+    source=ASSETS/'affiliations/sources.json'
+    logos=[]
+    for item in json.loads(source.read_text(encoding='utf-8'))['logos']:
+        path=source.parent/item['file']
+        if hashlib.sha256(path.read_bytes()).hexdigest()!=item['sha256']:
+            raise RuntimeError(f'Affiliation artwork hash changed: {path}')
+        with Image.open(path) as original:
+            logo=original.convert('RGBA')
+        if item['file'] in ('penn.png','mcgill.png'):
+            # Preserve the original shields, including their white interiors.
+            # Penn uses the same crest boundary as the site's penn-night.svg.
+            pixels=np.array(logo)
+            crest_end=185 if item['file']=='penn.png' else 140
+            pixels[:,crest_end:,:3]=(230,237,246)
+            logo=Image.fromarray(pixels)
+        else:
+            # Equivalent to the site's night-mode monochrome wordmarks.
+            light=Image.new('RGBA',logo.size,(230,237,246,0))
+            light.putalpha(logo.getchannel('A'))
+            logo=light
+        logo.thumbnail((210,80),Image.Resampling.LANCZOS)
+        logos.append(logo)
+    return logos
+
+
+def acknowledgments(im,d,m,u):
+    text(d,(960,124),'Thank you',70,WHITE,True,'ma')
+    text(d,(960,218),'Behavioral Hijacking of World Models',30,BLUE,False,'ma')
+    text(d,(960,264),'Questions, discussion, and citations are welcome.',25,MUTED,False,'ma')
+    for i,name in enumerate(AUTHORS):
+        text(d,((430,960,1490)[i%3],326+43*(i//3)),name,30,WHITE,False,'ma')
+
+    for i,(label,url,lines) in enumerate(RESOURCES):
+        x=64+(i%2)*920;y=495+(i//2)*142
+        rr(d,(x,y,x+872,y+122),PANEL,LINE,15)
+        text(d,(x+25,y+13),label,20,BLUE,True)
+        for row,line in enumerate(lines):
+            assert d.textlength(line,font=font(25))<=822, f'Resource label too wide: {url}'
+            text(d,(x+25,y+46+31*row),line,25,WHITE)
+    # Affiliation row closes the card directly on the dark background.
+    d.line((64,826,1856,826),fill=LINE,width=1)
+    logos=affiliation_logos()
+    slot=1728/len(logos)
+    for i,logo in enumerate(logos):
+        x=round(96+(i+.5)*slot-logo.width/2)
+        y=round(902-logo.height/2)
+        im.paste(logo,(x,y),logo)
+
+
+DRAW=[hero,vidar,boundary,semantic,trajectory,inversion,forge,idm,results,acknowledgments]
 
 
 def scene_frame(index, t, m):
@@ -609,11 +678,15 @@ def metadata(fps):
                 examples={'primary_forge':'forge006 / left-to-right strafe','additional_vidar':['vnr-beat_block_hammer-0000','vnr-place_burger_fries-0001-w21-new-v1']},
                 graphical_elements='Conceptual feature bars, signal dots and call nodes are not recorded measurements.',
                 audio='Silent; no unselected soundtrack is embedded.',
+                closing_credits=dict(authors=AUTHORS,resources={label:url for label,url,_ in RESOURCES},
+                                     affiliation_sources='docs/assets/affiliations/sources.json',
+                                     layout='Thanks, authors, resources, then the bottom affiliation row on the dark background. Light wordmarks; original Penn and McGill shields.',
+                                     invitation='Questions, discussion, and citations are welcome.'),
                 reference_projects=['https://huggingface.co/papers/2612.05086',
                                     'https://seoul-world-model-2.github.io/',
                                     'https://huggingface.co/papers/2612.05986',
                                     'https://amap-cvlab.github.io/ABot-World/'],
-                reference_use='Presentation research only. No third-party footage, artwork or code is included.')
+                reference_use='Presentation research only. No reference-project footage, artwork or code is included. Author affiliation logos retain their separately documented institutional sources.')
 
 
 def previews(m,qa):

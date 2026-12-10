@@ -1,7 +1,7 @@
 {
-  "version": 5,
+  "version": 6,
   "paper_url": "https://arxiv.org/abs/2612.04135",
-  "duration_seconds": 76,
+  "duration_seconds": 90,
   "output_fps": 60,
   "scenes": [
     {
@@ -48,6 +48,11 @@
       "start": 67,
       "end": 76,
       "title": "Results"
+    },
+    {
+      "start": 76,
+      "end": 90,
+      "title": "Acknowledgments"
     }
   ],
   "captions": [
@@ -140,6 +145,21 @@
       72,
       76,
       "Explore SPiCA. Read the paper at arxiv.org/abs/2612.04135."
+    ],
+    [
+      76,
+      81,
+      "Thank you from the SPiCA authors."
+    ],
+    [
+      81,
+      86,
+      "Explore the paper, code, BHBench on Hugging Face, and project website."
+    ],
+    [
+      86,
+      90,
+      "Questions, discussion, and citations are welcome."
     ]
   ],
   "source_timing": "Native-rate loops, no temporal interpolation or color grading. Detailed comparisons show full frames.",
@@ -153,11 +173,33 @@
   },
   "graphical_elements": "Conceptual feature bars, signal dots and call nodes are not recorded measurements.",
   "audio": "Silent; no unselected soundtrack is embedded.",
+  "closing_credits": {
+    "authors": [
+      "Shaoyang Zhang",
+      "Haoran Dai",
+      "Zhixin Liu",
+      "Boming Zhang",
+      "Binghui Wang",
+      "Nuno Vasconcelos",
+      "Haozheng Luo",
+      "Xingyi Yang",
+      "Yijiang Li"
+    ],
+    "resources": {
+      "arXiv": "https://arxiv.org/abs/2612.04135",
+      "Code": "https://github.com/OnionGreen123/SPiCA-prerelease",
+      "Hugging Face / BHBench": "https://huggingface.co/datasets/SPiCA-Project/SPiCA-benchmark",
+      "Project website": "https://oniongreen123.github.io/SPiCA-project-page/"
+    },
+    "affiliation_sources": "docs/assets/affiliations/sources.json",
+    "layout": "Thanks, authors, resources, then the bottom affiliation row on the dark background. Light wordmarks; original Penn and McGill shields.",
+    "invitation": "Questions, discussion, and citations are welcome."
+  },
   "reference_projects": [
     "https://huggingface.co/papers/2612.05086",
     "https://seoul-world-model-2.github.io/",
     "https://huggingface.co/papers/2612.05986",
     "https://amap-cvlab.github.io/ABot-World/"
   ],
-  "reference_use": "Presentation research only. No third-party footage, artwork or code is included."
+  "reference_use": "Presentation research only. No reference-project footage, artwork or code is included. Author affiliation logos retain their separately documented institutional sources."
 }

@@ -4,7 +4,7 @@
 · [Read the paper](https://arxiv.org/abs/2612.04135)
 · [Download BHBench](https://huggingface.co/datasets/SPiCA-Project/SPiCA-benchmark)
 
-Buildless research project page and deterministic, code-rendered 76-second film.
+Buildless research project page and deterministic, code-rendered 90-second film.
 The method implementation lives in the separate [SPiCA repository](https://github.com/OnionGreen123/SPiCA-prerelease).
 
 **BHBench is now publicly available on Hugging Face**, with no login or access request required.
@@ -24,7 +24,7 @@ python tools/render_film.py
 
 The renderer uses Pillow for typography and time-indexed motion graphics, OpenCV
 for source-frame decoding, and FFmpeg for H.264 output. It creates a 1920×1080,
-60 fps, 76-second MP4, a poster, WebVTT captions, and `storyboard.json`.
+60 fps, 90-second MP4, a poster, WebVTT captions, and `storyboard.json`.
 For a smaller render use `--width 1280`; for scene checks use `--previews-only`.
 Use `--output qa/review.mp4` to render a review copy without replacing published
 media. Previews and contact sheets are written to the ignored `qa/` directory.
@@ -52,7 +52,13 @@ Sections use direct titles: Problem Scope, Methodology, ViDAR, ForgeWM, Robot
 Execution and Results. Three animated diagrams explain semantic
 response fitting, trajectory refinement with local call derivatives, and RGB
 inversion. Source/attack/target comparisons retain a shared playback clock. The
-closing card pairs the reported counts with live experiment footage.
+results card pairs the reported counts with live experiment footage. A final
+14-second acknowledgment presents thanks, all nine authors, links to arXiv,
+code, BHBench, and the project page, followed by seven institutional logos
+at the bottom (UC San Diego second). Light wordmarks sit directly on the dark
+background; McGill and Penn retain their original shields and white interiors.
+It includes an invitation to cite and discuss the work. Logo hashes are checked against
+`docs/assets/affiliations/sources.json` before rendering.
 
 Signal dots, feature bars, and trajectory nodes are conceptual illustrations,
 not measured tensors or optimization traces. The RGB wipe compares the actual
