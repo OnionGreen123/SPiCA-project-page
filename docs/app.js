@@ -161,9 +161,9 @@ $('image-divider').addEventListener('input', event => {
 const heatmapScale = $('heatmap-scale');
 function updateHeatmapScale() {
   const detail = heatmapScale.value === 'detail';
-  $('heatmap-image').src = detail ? 'assets/observation-heatmap-detail.png' : 'assets/observation-heatmap.png';
-  $('heatmap-mid').textContent = detail ? '1%' : '15%';
-  $('heatmap-max').textContent = detail ? '≥2%' : '30%';
+  $('heatmap-image').src = detail ? 'assets/observation-heatmap-detail.png' : 'assets/observation-heatmap.png?v=2';
+  $('heatmap-mid').textContent = detail ? '1%' : '50%';
+  $('heatmap-max').textContent = detail ? '≥2%' : '100%';
 }
 heatmapScale.addEventListener('change', updateHeatmapScale);
 wireTabs('[data-observation]', button => {

@@ -17,7 +17,7 @@
   "scale": {
     "kind": "linear",
     "min": 0,
-    "max": 30.0,
+    "max": 100.0,
     "rgb_anchors": [
       [
         0,
@@ -54,7 +54,7 @@
   "height": 736,
   "output": {
     "file": "observation-heatmap.png",
-    "sha256": "73e503622ae860f9d27a3b471c3fa3797e67e2a804177622cd32c63d6bfd8ef1"
+    "sha256": "90b2b88339d18d6f3d7a0444b78b3f36845bd650bd9a663d2c432064a4ed3a37"
   },
   "detail_view": {
     "linear_range_percent": [

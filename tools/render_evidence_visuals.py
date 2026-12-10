@@ -14,7 +14,7 @@ from PIL import Image
 ASSETS = Path(__file__).resolve().parents[1] / "docs" / "assets"
 PALETTE = np.array([[0, 0, 4], [81, 18, 124], [183, 55, 121],
                     [251, 136, 97], [252, 253, 191]], dtype=float)
-VMAX = 30.0
+VMAX = 100.0
 DETAIL_MAX = 2.0
 
 
