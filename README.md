@@ -80,9 +80,9 @@ from this project. The film remains silent and captioned.
 - Evidence figures: `python tools/render_evidence_visuals.py` regenerates the
   benchmark pie and input heatmap using NumPy and Pillow. Counts and original
   input hashes are in `docs/assets/content-provenance.json`; the heatmap uses
-  the paper's per-pixel RGB RMS. The viewer defaults to a linear 0–2% detail
-  scale (values above 2% share the top color) and offers a linear 0–100%
-  full-range view. Measurements and both output hashes are recorded in
+  the paper's per-pixel RGB RMS. The default linear scale spans 0–100%.
+  The optional 0–2% detail scale groups values above 2% in its top color.
+  Measurements and both output hashes are recorded in
   `docs/assets/observation-heatmap.json`.
 - Appearance: `docs/theme.js` follows the system theme on first visit, and the
   header toggle remembers a manual light/dark choice. `docs/night.css` styles

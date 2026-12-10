@@ -165,15 +165,15 @@
           <div class="heatmap-controls">
             <label for="heatmap-scale">Color scale</label>
             <select id="heatmap-scale">
-              <option value="detail">Detail · 0–2%</option>
-              <option value="full">Full range · 0–100%</option>
+              <option value="full" selected>0–100% · Full range</option>
+              <option value="detail">0–2% · Detail</option>
             </select>
           </div>
-          <img id="heatmap-image" class="observation-heatmap" src="assets/observation-heatmap-detail.png" width="640" height="736" alt="Per-pixel RGB difference between the two bottle-scene inputs, across all three camera views." loading="lazy">
+          <img id="heatmap-image" class="observation-heatmap" src="assets/observation-heatmap.png?v=2" width="640" height="736" alt="Per-pixel RGB difference between the two bottle-scene inputs, across all three camera views." loading="lazy">
           <div class="heatmap-legend">
             <span>Per-pixel RGB RMS (% of full range)</span>
             <div class="heatmap-colorbar" aria-hidden="true"></div>
-            <div class="heatmap-ticks"><span>0%</span><span id="heatmap-mid">1%</span><span id="heatmap-max">≥2%</span></div>
+            <div class="heatmap-ticks"><span>0%</span><span id="heatmap-mid">50%</span><span id="heatmap-max">100%</span></div>
           </div>
         </div>
         <figcaption id="observation-caption" aria-live="polite">Same scene · original saved inputs</figcaption>
