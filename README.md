@@ -7,7 +7,7 @@
 Buildless research project page and deterministic, code-rendered 90-second film.
 The method implementation lives in the separate [SPiCA repository](https://github.com/OnionGreen123/SPiCA-prerelease).
 
-**BHBench is now publicly available on Hugging Face**, with no login or access request required.
+**BHBench is now publicly available on Hugging Face.**
 
 ## Preview
 
@@ -77,6 +77,11 @@ from this project. The film remains silent and captioned.
 ## Editing
 
 - Page: `docs/index.html`, `docs/style.css`, `docs/app.js`.
+- Evidence figures: `python tools/render_evidence_visuals.py` regenerates the
+  benchmark pie and input heatmap using NumPy and Pillow. Counts and original
+  input hashes are in `docs/assets/content-provenance.json`; the heatmap uses
+  the paper's per-pixel RGB RMS and fixed linear 0–30% scale. Its measurements
+  and output hash are recorded in `docs/assets/observation-heatmap.json`.
 - Appearance: `docs/theme.js` follows the system theme on first visit, and the
   header toggle remembers a manual light/dark choice. `docs/night.css` styles
   the night edition. Experiment videos and figures stay unchanged; affiliation

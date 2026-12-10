@@ -1,0 +1,59 @@
+{
+  "case_id": "vnr-pick_dual_bottles-0005-w18-new-v1",
+  "inputs": {
+    "clean": {
+      "file": "observation-clean.png",
+      "source_suffix": "training/clean_input.png",
+      "sha256": "d420242e2bb2c78bdf1735942a14198985d87da7d181d6b77fb255522b0cc687"
+    },
+    "spica": {
+      "file": "observation-spica.png",
+      "source_suffix": "training/pixel/final-feature-best/input.png",
+      "sha256": "8a14e7eb41d78d75c90e6c8c537ba2f9c02a8323795bb70afb6c9aebad9320d3"
+    }
+  },
+  "formula": "100 * sqrt(mean_channels(((spica - clean) / 255) ** 2))",
+  "units": "percent of full RGB range",
+  "scale": {
+    "kind": "linear",
+    "min": 0,
+    "max": 30.0,
+    "rgb_anchors": [
+      [
+        0,
+        0,
+        4
+      ],
+      [
+        81,
+        18,
+        124
+      ],
+      [
+        183,
+        55,
+        121
+      ],
+      [
+        251,
+        136,
+        97
+      ],
+      [
+        252,
+        253,
+        191
+      ]
+    ]
+  },
+  "processing": "Original saved PNG pixels; no alignment, resizing or smoothing.",
+  "global_rms_percent": 0.41573946532325234,
+  "max_pixel_rms_percent": 3.185897413582729,
+  "pixels_above_scale": 0,
+  "width": 640,
+  "height": 736,
+  "output": {
+    "file": "observation-heatmap.png",
+    "sha256": "73e503622ae860f9d27a3b471c3fa3797e67e2a804177622cd32c63d6bfd8ef1"
+  }
+}

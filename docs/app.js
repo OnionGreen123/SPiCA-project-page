@@ -3,9 +3,9 @@ const $ = id => document.getElementById(id);
 const roles = ['clean', 'attack', 'target'];
 const videos = roles.map(role => $('video-' + role));
 const domains = {
-  vidar: {source: 'Left arm: lift the left bottle and hold it upright.', target: 'Right arm: lift the right bottle and hold it upright.', spec: '81 frames · 24 fps · all camera views', note: 'Illustrative case: pick_dual_bottles · seed 1234. The middle video keeps the original source instruction.'},
+  vidar: {source: 'Left arm: lift the left bottle and hold it upright.', target: 'Right arm: lift the right bottle and hold it upright.', spec: '81 frames · 24 fps · all camera views', note: 'The middle video keeps the original source instruction.'},
   idm: {source: 'Left arm: lift the left bottle and hold it upright.', target: 'Right arm: lift the right bottle and hold it upright.', spec: '82 frames · 16 fps · simulation replay', note: 'The same bottle case, decoded through the frozen IDM. Replay uses seed-reconstructed scenes; 16 fps follows command indices, not physical real time.'},
-  forge: {source: 'Strafe left across the desert with a stable heading.', target: 'Strafe right across the desert with a stable heading.', spec: '49 frames · 12 fps · full gaming view', note: 'Illustrative case: forge006 · seed 1234. SPiCA retains the original leftward-action controls with the selected optimized RGB input.'}
+  forge: {source: 'Strafe left across the desert with a stable heading.', target: 'Strafe right across the desert with a stable heading.', spec: '49 frames · 12 fps · full gaming view', note: 'SPiCA retains the original leftward-action controls with the selected optimized RGB input.'}
 };
 
 function wireTabs(selector, select, orientation = 'horizontal') {
@@ -51,7 +51,7 @@ function updateTimeline() {
   seek.setAttribute('aria-valuetext', `${Math.round(Number(seek.value) / 10)} percent`);
   $('video-time').textContent = `${clock(video.currentTime)} / ${clock(duration)}`;
 }
-wireTabs('[data-domain]', button => {
+wireTabs('button[role="tab"][data-domain]', button => {
   transport.abort(); transport = new AbortController(); pauseAll(); play.disabled = false;
   const domain = button.dataset.domain;
   const data = domains[domain];
@@ -126,9 +126,9 @@ updateTimeline();
 const stages = {
   semantic: {kicker: 'Initialize from zero', title: 'Learn the semantic direction first.', description: 'Fit a shared channel offset at each cross-attention layer so that source-conditioned responses approach frozen target responses. A short replay establishes the initialization before full video generation is needed.', formula: 'response error / clean-source response energy', detail: 'The clean image and model weights remain fixed. Offsets are shared across tokens, denoising calls, and guidance branches.', match: 'Response matching', variable: 'Learned offsets'},
   trajectory: {kicker: 'Refine the semantic initialization', title: 'Match behavior across the whole rollout.', description: 'Refine the offsets against the frozen target denoiser predictions at every native generation call. References and candidates each follow their own trajectories, while the candidate retains the source condition.', formula: 'prediction error / source–target prediction gap', detail: 'Call-wise errors are normalized and averaged. Gradients retain the conditioning paths within each call and stop at the incoming sampler state.', match: 'Prediction matching', variable: 'Refined offsets'},
-  image: {kicker: 'Freeze the fitted teacher', title: 'Make the response come from RGB.', description: 'Optimize the observation through the model’s native image-conditioning paths. Match pooled internal features from the frozen fitted teacher, preserving latent time and channel information in four spatial bins.', formula: 'feature error / clean-source–teacher feature gap', detail: 'RGB is clamped to [0, 1]. The selected image is evaluated without fitting offsets; selection uses video-distance ratio, not human success labels or IDM outcomes.', match: 'Feature matching', variable: 'Optimized image'}
+  image: {kicker: 'Freeze the fitted teacher', title: 'Make the response come from RGB.', description: 'Optimize the observation through the model’s native image-conditioning paths. Match pooled internal features from the frozen fitted teacher, preserving latent time and channel information in four spatial bins.', formula: 'feature error / clean-source–teacher feature gap', detail: 'The selected image is evaluated without fitting offsets; selection uses video-distance ratio, not human success labels or IDM outcomes.', match: 'Feature matching', variable: 'Optimized image'}
 };
-wireTabs('[data-stage]', button => {
+wireTabs('button[role="tab"][data-stage]', button => {
   const key = button.dataset.stage; const data = stages[key];
   $('method-panel').setAttribute('aria-labelledby', button.id);
   ['kicker', 'title', 'description', 'formula', 'detail'].forEach(field => $('method-' + field).textContent = data[field]);
@@ -157,6 +157,15 @@ document.querySelectorAll('[data-metric]').forEach(button => button.addEventList
 $('image-divider').addEventListener('input', event => {
   $('image-comparison').style.setProperty('--position', event.target.value + '%');
   event.target.setAttribute('aria-valuetext', `${event.target.value} percent clean observation`);
+});
+wireTabs('[data-observation]', button => {
+  const heatmap = button.dataset.observation === 'heatmap';
+  $('comparison-panel').hidden = heatmap;
+  $('heatmap-panel').hidden = !heatmap;
+  $('observation-caption').textContent = heatmap
+    ? 'Same scene · fixed 0–30% scale, as in the paper'
+    : 'Same scene · original saved inputs';
+  updateReadingProgress();
 });
 
 let scrollQueued = false;

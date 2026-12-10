@@ -35,3 +35,31 @@
 /* Introduce the project before the interactive experiment examples. */
 .hero + .film-band .film{padding-top:clamp(32px,4vw,48px)}
 .film-band + .examples{padding-top:clamp(40px,5vw,64px)}
+
+/* Author destinations stay quiet until hovered or focused. */
+.authors a,.authors>span{white-space:nowrap}
+.authors a{color:inherit;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
+.authors a:hover,.authors a:focus-visible{color:var(--blue);text-decoration-color:currentColor}
+
+/* Exact category proportions, with a readable legend in either appearance. */
+.benchmark-pie{display:grid;grid-template-columns:minmax(140px,210px) minmax(0,1fr);align-items:center;gap:32px;margin-top:22px}
+.benchmark-pie>img{display:block;width:100%;height:auto}
+.pie-legend{list-style:none;margin:0;padding:0}
+.pie-legend li{display:grid;grid-template-columns:10px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px}
+.pie-legend li:last-child{border:0}
+.pie-legend small{display:block;color:var(--sub);font-size:12px;margin-top:2px;font-variant-numeric:tabular-nums}
+.pie-legend strong{font-size:23px;font-weight:500;font-variant-numeric:tabular-nums}
+.pie-swatch{width:10px;height:10px;border-radius:3px}
+.pie-swatch.type-item{background:#2459ce}.pie-swatch.type-arm{background:#527fcc}.pie-swatch.type-operation{background:#5e728f}
+
+/* Compare original inputs or inspect their absolute RGB difference. */
+.comparison-figure{width:100%;min-width:0}
+.observation-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--pale);border:1px solid var(--line);border-radius:9px;padding:4px;margin-bottom:14px}
+.observation-tabs button{background:transparent;border:1px solid transparent;border-radius:6px;padding:9px 7px;font-size:13px;line-height:1.4;min-height:44px;color:var(--sub)}
+.observation-tabs button[aria-selected=true]{background:var(--white);color:var(--blue);border-color:var(--line);font-weight:600}
+.observation-heatmap{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:9px;background:#000004}
+.heatmap-legend{margin-top:14px;color:var(--sub);font-size:12px}
+.heatmap-colorbar{height:10px;border-radius:3px;margin-top:7px;background:linear-gradient(90deg,#000004,#51127c,#b73779,#fb8861,#fcfdbf)}
+.heatmap-ticks{display:flex;justify-content:space-between;margin-top:4px;font-variant-numeric:tabular-nums}
+@media(max-width:1000px){.benchmark-pie{gap:22px;grid-template-columns:minmax(120px,180px) minmax(0,1fr)}}
+@media(max-width:480px){.benchmark-pie{gap:18px;grid-template-columns:minmax(100px,140px) minmax(0,1fr)}.pie-legend li{gap:8px;font-size:13px}.pie-legend strong{font-size:20px}.observation-tabs button{font-size:12px}}

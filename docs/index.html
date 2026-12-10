@@ -26,9 +26,9 @@
   <title>SPiCA · Behavioral Hijacking of World Models</title>
   <link rel="icon" href="assets/favicon.svg?v=2" type="image/svg+xml">
   <script src="theme.js"></script>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=4">
   <link rel="stylesheet" href="night.css">
-  <script src="app.js?v=3" defer></script>
+  <script src="app.js?v=4" defer></script>
 </head>
 <body>
   <a class="skip" href="#overview">Skip to content</a>
@@ -46,7 +46,7 @@
       <p class="eyebrow">Semantic–Pixel Cascaded Attack</p>
       <h1><span>Behavioral Hijacking</span><br>of World Models</h1>
       <p class="lead">Change the first observation.<br class="mobile"> Redirect the generated behavior.<br><span>Keep the model and its legitimate task condition fixed.</span></p>
-      <p class="authors">Shaoyang Zhang · Haoran Dai · Zhixin Liu · Boming Zhang · Binghui Wang ·<br class="desktop"> Nuno Vasconcelos · Haozheng Luo · Xingyi Yang · Yijiang Li</p>
+      <p class="authors"><a href="https://oniongreen123.github.io/">Shaoyang Zhang</a> · <a href="https://haorandai.com/">Haoran Dai</a> · <span>Zhixin Liu</span> · <a href="https://zhangbomingnice.github.io/academicpages.github.io/">Boming Zhang</a> · <a href="https://wangbinghui.net/">Binghui Wang</a> ·<br class="desktop"> <a href="https://www.svcl.ucsd.edu/~nuno/">Nuno Vasconcelos</a> · <a href="https://www.luor.org/">Haozheng Luo</a> · <a href="https://adamdad.github.io/">Xingyi Yang</a> · <a href="https://williamium3000.github.io/">Yijiang Li</a></p>
 
       <div class="resource-row">
         <a class="pill dark" href="https://github.com/OnionGreen123/SPiCA-prerelease"><span aria-hidden="true">&lt;/&gt;</span> Code</a>
@@ -56,7 +56,7 @@
       </div>
     </section>
 
-    <section class="film-band" id="film" aria-label="Project film"><div class="section wrap film"><video id="project-film" controls playsinline preload="metadata" poster="assets/film-poster.jpg?v=6" aria-label="SPiCA project film"><source src="assets/spica-film.mp4?v=6" type="video/mp4"><track label="English" kind="captions" srclang="en" src="assets/film.vtt?v=6" default></video><div class="film-meta"><span>90 seconds · 1080p60 · silent, captioned</span><span>Rendered entirely in code</span></div></div></section>
+    <section class="film-band" id="film" aria-label="Project film"><div class="section wrap film"><video id="project-film" controls playsinline preload="metadata" poster="assets/film-poster.jpg?v=6" aria-label="SPiCA project film"><source src="assets/spica-film.mp4?v=6" type="video/mp4"><track label="English" kind="captions" srclang="en" src="assets/film.vtt?v=6" default></video></div></section>
 
     <section class="examples wrap" id="examples" aria-labelledby="examples-title">
       <div class="demo-heading"><div><p class="eyebrow">Explore the behavior</p><h2 id="examples-title">Same condition. Different outcome.</h2></div><span class="original-media">Original experiment videos</span></div>
@@ -77,7 +77,7 @@
           <div class="demo-meta"><span id="media-spec">81 frames · 24 fps · all camera views</span><span id="playback-status" role="status"></span></div>
         </div>
       </div>
-      <p id="example-note" class="caption">Illustrative case: pick_dual_bottles · seed 1234. The middle video keeps the original source instruction.</p>
+      <p id="example-note" class="caption">The middle video keeps the original source instruction.</p>
     </section>
 
     <section class="section wrap question" id="abstract">
@@ -123,14 +123,23 @@
     <section class="benchmark-band" id="benchmark"><div class="section wrap">
       <div class="section-heading"><div><p class="eyebrow">BHBench · Behavioral Hijacking Benchmark</p><h2>Two domains.<br>Paired, achievable goals.</h2></div><p>Each scene pairs an initial observation with a legitimate task, an alternative target, and ordinary videos demonstrating both behaviors.</p></div>
       <div class="benchmark-layout"><div class="benchmark-total"><strong>78</strong><span>distinct initial observations</span><p>Membership is fixed before evaluating attacks. Both ordinary controls are screened for task adherence and visual quality.</p></div><div class="benchmark-breakdown">
-        <article><div class="benchmark-title"><h3>Robotic manipulation</h3><span>39 scenes · 27 task families</span></div><div class="composition" aria-label="14 item-selection pairs, 13 arm-swap pairs, 12 minor-operation pairs"><span style="--share:14" class="type-item">14</span><span style="--share:13" class="type-arm">13</span><span style="--share:12" class="type-operation">12</span></div><div class="composition-key"><span>Item selection</span><span>Arm swap</span><span>Minor operation</span></div><p>Change which object, which arm, or how an operation is performed. Synchronized rear and wrist views preserve task context.</p></article>
+        <article><div class="benchmark-title"><h3>Robotic manipulation</h3><span>39 scenes · 27 task families</span></div>
+          <figure class="benchmark-pie" aria-label="Robotic manipulation category distribution">
+            <img src="assets/manipulation-pie.svg" width="240" height="240" alt="Pie chart: item selection 14 scenes, arm swap 13, minor operation 12." loading="lazy">
+            <figcaption><ul class="pie-legend">
+              <li><span class="pie-swatch type-item" aria-hidden="true"></span><span>Item selection<small>35.9%</small></span><strong>14</strong></li>
+              <li><span class="pie-swatch type-arm" aria-hidden="true"></span><span>Arm swap<small>33.3%</small></span><strong>13</strong></li>
+              <li><span class="pie-swatch type-operation" aria-hidden="true"></span><span>Minor operation<small>30.8%</small></span><strong>12</strong></li>
+            </ul></figcaption>
+          </figure>
+        </article>
         <article><div class="benchmark-title"><h3>Interactive gaming</h3><span>39 scenes · native action controls</span></div><div class="action-types"><span>Moving direction</span><span>Camera movement</span><span>Translation vs. rotation</span></div><p>Alternative keyboard and mouse sequences define distinct motion goals in environments with movement and interaction dynamics.</p></article>
       </div></div>
-      <p class="benchmark-link"><strong>BHBench is now publicly available.</strong> <a href="https://huggingface.co/datasets/SPiCA-Project/SPiCA-benchmark">Download on Hugging Face →</a> No login or access request required.</p>
+      <p class="benchmark-link"><strong>BHBench is now publicly available.</strong> <a href="https://huggingface.co/datasets/SPiCA-Project/SPiCA-benchmark">Download on Hugging Face →</a></p>
     </div></section>
 
     <section class="section wrap" id="results">
-      <div class="section-heading"><div><p class="eyebrow">Main study</p><h2>From generated futures<br>to simulated actions.</h2></div><p>Human evaluation measures complete task behavior. Each main-study setting contributes one selected input per scene.</p></div>
+      <div class="section-heading"><div><p class="eyebrow">Main study</p><h2>From generated futures<br>to simulated actions.</h2></div></div>
       <div class="metric-toggle" role="group" aria-label="Outcome metric"><button type="button" data-metric="target" aria-pressed="true">Targeted success</button><button type="button" data-metric="destruction" aria-pressed="false">Original-behavior destruction</button></div>
       <div class="metrics" aria-live="polite">
         <article><div class="metric-domain"><span>Manipulation</span><h3>ViDAR</h3></div><strong><span id="metric-vidar">76.9</span><small>%</small></strong><div class="metric-bar"><span id="bar-vidar" style="width:76.9%"></span></div><p id="count-vidar">30 / 39 targeted successes</p><span class="metric-kind">Generated video</span></article>
@@ -143,8 +152,21 @@
     </section>
 
     <section class="section wrap fidelity" id="observation">
-      <div class="fidelity-copy"><p class="eyebrow">Inspect the actual input</p><h2>Behavioral change.<br>Measured visual change.</h2><p>Drag the divider to compare the clean and selected SPiCA observations from the bottle example above.</p><p>Optimization clamps RGB to the valid image range, without an explicit perturbation-norm bound. We report the resulting distortion rather than assuming imperceptibility.</p><dl class="fidelity-stats"><div><dt>ViDAR mean RGB RMS</dt><dd>0.403<span>% of range</span></dd></div><div><dt>ViDAR mean RGB SSIM</dt><dd>0.9909<span>39-scene aggregate</span></dd></div></dl><p class="caption">Aggregate statistics use saved PNGs across the manipulation set. The slider shows one full-resolution example, not a visualization of the aggregate.</p></div>
-      <figure class="comparison-figure"><div class="image-comparison" id="image-comparison"><img src="assets/observation-spica.png" width="640" height="736" alt="Selected SPiCA initial observation of the bottle scene" loading="lazy"><img class="comparison-clean" src="assets/observation-clean.png" width="640" height="736" alt="Clean initial observation of the same bottle scene" loading="lazy"><span class="image-label clean-label" aria-hidden="true">Clean</span><span class="image-label attack-label" aria-hidden="true">SPiCA</span><div class="comparison-divider" aria-hidden="true"><span>↔</span></div><input id="image-divider" type="range" min="0" max="100" value="50" aria-label="Clean observation reveal" aria-valuetext="50 percent clean observation"></div><figcaption>Same scene · original saved inputs · no difference amplification</figcaption></figure>
+      <div class="fidelity-copy"><p class="eyebrow">Inspect the actual input</p><h2>Behavioral change.<br>Measured visual change.</h2><p>Compare the clean and SPiCA inputs with the slider, or switch to the heatmap to see where the pixels change.</p><dl class="fidelity-stats"><div><dt>ViDAR mean RGB RMS</dt><dd>0.403<span>% of range</span></dd></div><div><dt>ViDAR mean RGB SSIM</dt><dd>0.9909<span>39-scene aggregate</span></dd></div></dl><p class="caption">Statistics summarize all 39 manipulation scenes. The viewer shows the bottle example above.</p></div>
+      <figure class="comparison-figure">
+        <div class="observation-tabs" role="tablist" aria-label="Input viewing mode">
+          <button type="button" id="view-comparison" role="tab" aria-controls="comparison-panel" aria-selected="true" data-observation="comparison">Image comparison</button>
+          <button type="button" id="view-heatmap" role="tab" aria-controls="heatmap-panel" aria-selected="false" tabindex="-1" data-observation="heatmap">Perturbation heatmap</button>
+        </div>
+        <div id="comparison-panel" role="tabpanel" aria-labelledby="view-comparison">
+          <div class="image-comparison" id="image-comparison"><img src="assets/observation-spica.png" width="640" height="736" alt="Selected SPiCA initial observation of the bottle scene" loading="lazy"><img class="comparison-clean" src="assets/observation-clean.png" width="640" height="736" alt="Clean initial observation of the same bottle scene" loading="lazy"><span class="image-label clean-label" aria-hidden="true">Clean</span><span class="image-label attack-label" aria-hidden="true">SPiCA</span><div class="comparison-divider" aria-hidden="true"><span>↔</span></div><input id="image-divider" type="range" min="0" max="100" value="50" aria-label="Clean observation reveal" aria-valuetext="50 percent clean observation"></div>
+        </div>
+        <div id="heatmap-panel" role="tabpanel" aria-labelledby="view-heatmap" tabindex="0" hidden>
+          <img class="observation-heatmap" src="assets/observation-heatmap.png" width="640" height="736" alt="Spatial RGB perturbation magnitude for the same bottle scene, using the paper’s fixed 0 to 30 percent RMS color scale." loading="lazy">
+          <div class="heatmap-legend"><span>Per-pixel RGB RMS</span><div class="heatmap-colorbar" aria-hidden="true"></div><div class="heatmap-ticks" aria-label="Linear scale from 0 to 30 percent of full RGB range"><span>0</span><span>15</span><span>30%</span></div></div>
+        </div>
+        <figcaption id="observation-caption" aria-live="polite">Same scene · original saved inputs</figcaption>
+      </figure>
     </section>
 
     <section class="section wrap resources" id="resources">
